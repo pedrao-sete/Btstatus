@@ -1,0 +1,108 @@
+export type PointKind = "arena" | "beach";
+
+export type Point = {
+  id: string;
+  name: string;
+  kind: PointKind;
+  address: string;
+  neighborhood: string;
+  city: "Santos";
+  state: "SP";
+  latitude: number;
+  longitude: number;
+  /**
+   * Covered roof. The owner confirmed that no point is covered right now.
+   * A covered court would ignore rain and cloud cover in the verdict.
+   */
+  covered: boolean;
+};
+
+/**
+ * Coordinates were geocoded, not estimated.
+ * Arenas: Esri World Geocoder point-address, then checked with Nominatim
+ * reverse so the pin sits on the OpenStreetMap street.
+ * Beaches: OpenStreetMap geometries via Overpass
+ * (overpass.openstreetmap.fr, planet 2026-11-28).
+ * Full notes are in the README.
+ */
+export const POINTS: Point[] = [
+  {
+    id: "point-do-lelis",
+    name: "Point do Lelis",
+    kind: "beach",
+    address: "Praia, na foz do Canal 1",
+    neighborhood: "José Menino",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.9704177,
+    longitude: -46.3456649,
+    covered: false,
+  },
+  {
+    id: "point-do-italiano",
+    name: "Point do Italiano",
+    kind: "beach",
+    address: "Praia, em frente à Av. Conselheiro Nébias",
+    neighborhood: "Boqueirão",
+    city: "Santos",
+    state: "SP",
+    /**
+     * TODO(owner): position not settled. Do not replace this coordinate.
+     * Owner: on the beach between Canal 4 and Canal 5, in front of Av. Conselheiro Nébias.
+     * OSM: the south end of Conselheiro Nébias is between Canal 3 and Canal 4,
+     * about 170 m west of the Canal 4 mouth. This pin is that shoreline
+     * (-23.9747005, -46.3243877).
+     * The design file mapa/pins-geo.json puts "italiano" between canals 4 and 5
+     * at -23.9764462, -46.3206195. We asked the owner which spot is right.
+     */
+    latitude: -23.9747005,
+    longitude: -46.3243877,
+    covered: false,
+  },
+  {
+    id: "arena-santista",
+    name: "Arena Santista de Beach Tennis",
+    kind: "arena",
+    address: "R. Batista Pereira, 313",
+    neighborhood: "Macuco",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.959173,
+    longitude: -46.31749,
+    covered: false,
+  },
+  {
+    id: "familia-beach-tennis",
+    name: "Família Beach Tennis Oficial",
+    kind: "arena",
+    address: "R. Conselheiro João Alfredo, 281",
+    neighborhood: "Macuco",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.960964,
+    longitude: -46.312347,
+    covered: false,
+  },
+];
+
+export function getPoint(id: string): Point | undefined {
+  return POINTS.find((point) => point.id === id);
+}
+
+export function kindLabel(kind: PointKind): string {
+  return kind === "beach" ? "Praia" : "Arena";
+}
+
+/**
+ * Canal mouths on the Santos shoreline, from the designer's OSM extract
+ * (mapa/pins-geo.json `mouth`). These are map chips, not play points.
+ */
+export const CANAL_MOUTHS: Record<string, { latitude: number; longitude: number }> = {
+  C1: { latitude: -23.97042, longitude: -46.34566 },
+  C2: { latitude: -23.97094, longitude: -46.33949 },
+  C3: { latitude: -23.97286, longitude: -46.32954 },
+  C4: { latitude: -23.97563, longitude: -46.32255 },
+  C5: { latitude: -23.97923, longitude: -46.31668 },
+  C6: { latitude: -23.98503, longitude: -46.31086 },
+  C7: { latitude: -23.99005, longitude: -46.29923 },
+};
