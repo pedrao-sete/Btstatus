@@ -110,6 +110,12 @@ export function PointDetail({ point }: { point: Point }) {
             </p>
           </section>
 
+          <Link className="btn p" href={`/check-in?point=${point.id}`}>
+            Fazer check-in
+          </Link>
+          <Link className="btn s" href={`/jogar?point=${point.id}`}>
+            Vou jogar hoje
+          </Link>
           <a
             href={`https://www.openstreetmap.org/directions?to=${point.latitude}%2C${point.longitude}#map=17/${point.latitude}/${point.longitude}`}
             target="_blank"

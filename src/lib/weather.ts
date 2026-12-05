@@ -322,4 +322,6 @@ export type ForecastPayload = {
   dateLabel: string;
   day: RenderedForecast;
   points: RenderedForecast[];
+  /** Present only when the request asks for 5 days. Home keeps the 2-day payload. */
+  series?: { id: string; hours: HourPoint[] }[];
 };
