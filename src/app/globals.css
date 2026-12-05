@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-lexend), "Lexend", system-ui, sans-serif;
+
+  --color-areia-50: #fffbf2;
+  --color-areia-100: #f6eedc;
+  --color-areia-200: #e8dbbe;
+  --color-areia-300: #cdbb92;
+  --color-branco: #ffffff;
+  --color-tinta-900: #0a1b2d;
+  --color-tinta-700: #2b3f54;
+  --color-tinta-600: #3e5165;
+  --color-tinta-400: #6b7a8a;
+  --color-borda-forte: #6b7a8a;
+  --color-mar-700: #0a4a8f;
+  --color-mar-600: #0f5fb0;
+  --color-mar-100: #dcebfa;
+  --color-sol-400: #ffc21a;
+  --color-sol-200: #ffe48a;
+  --color-sol-100: #fff1bf;
+  --color-ok-700: #085a2c;
+  --color-ok-100: #d9f3e0;
+  --color-vento-800: #6a4300;
+  --color-vento-100: #ffe6a3;
+  --color-chuva-800: #0b3a6b;
+  --color-chuva-700: #1456a8;
+  --color-chuva-100: #d6e6fb;
+  --color-perigo-700: #a81d14;
+  --color-perigo-100: #fde0dc;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-card: 0 1px 0 rgba(10, 27, 45, 0.06), 0 4px 12px rgba(10, 27, 45, 0.08);
+  --shadow-float: 0 -4px 16px rgba(10, 27, 45, 0.1);
+  --shadow-cta: 0 4px 0 #0a1b2d;
+
+  --text-temp: 3rem;
+  --text-temp--line-height: 3.25rem;
+  --text-temp--font-weight: 700;
+  --text-temp--letter-spacing: -0.03em;
+  --text-verdict: 1.875rem;
+  --text-verdict--line-height: 2.25rem;
+  --text-verdict--font-weight: 700;
+  --text-verdict--letter-spacing: -0.015em;
+  --text-num-xl: 2.5rem;
+  --text-num-xl--line-height: 2.75rem;
+  --text-num-xl--font-weight: 700;
+  --text-num-xl--letter-spacing: -0.03em;
+  --text-num-l: 2.25rem;
+  --text-num-l--line-height: 2.5rem;
+  --text-num-l--font-weight: 700;
+  --text-num-l--letter-spacing: -0.03em;
+  --text-title-lg: 1.875rem;
+  --text-title-lg--line-height: 2.25rem;
+  --text-title-lg--font-weight: 600;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 2.125rem;
+  --text-h1--font-weight: 600;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h2--font-weight: 600;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.1875rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h3--font-weight: 600;
+  --text-h3--letter-spacing: -0.01em;
+  --text-point-name: 1.25rem;
+  --text-point-name--line-height: 1.625rem;
+  --text-point-name--font-weight: 600;
+  --text-point-name--letter-spacing: -0.01em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0em;
+  --text-body-strong: 1.0625rem;
+  --text-body-strong--line-height: 1.5rem;
+  --text-body-strong--font-weight: 600;
+  --text-body-strong--letter-spacing: 0em;
+  --text-cta: 1.125rem;
+  --text-cta--line-height: 1.5rem;
+  --text-cta--font-weight: 700;
+  --text-cta--letter-spacing: -0.005em;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.25rem;
+  --text-small--font-weight: 500;
+  --text-small--letter-spacing: 0em;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.125rem;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0em;
+  --text-micro: 0.8125rem;
+  --text-micro--line-height: 1rem;
+  --text-micro--font-weight: 600;
+  --text-micro--letter-spacing: 0.06em;
+}
+
+body {
+  background: var(--color-areia-50);
+  color: var(--color-tinta-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-mar-700);
+  outline-offset: 2px;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: #e8dbbe;
+  font-family: inherit;
+  z-index: 0;
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px;
+}
+
+.leaflet-popup-content a {
+  color: #0a4a8f;
+  font-weight: 600;
+}

@@ -1,1 +1,63 @@
-# Btstatus
+# Bora Pro Play
+
+Free mobile-first PWA for beach tennis in Santos/SP, Brazil. This first delivery is the installable shell, the point list and map, and a same-day weather verdict per point.
+
+UI copy is pt-BR. There is no login, check-in, scoreboard, or friends yet. `src/lib/check-ins.ts` is the seam for the next delivery: a check-in references a point id and stays out of the static catalog in `src/lib/points.ts`.
+
+## Stack
+
+Next.js (App Router) + TypeScript + Tailwind CSS. `npm run build` is enough for Vercel; there is no extra platform config.
+
+```bash
+npm install
+npm run dev
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm start
+```
+
+## Points
+
+| Point | Kind | Coordinate | How it was obtained |
+| --- | --- | --- | --- |
+| Arena Santista de Beach Tennis, R. Batista Pereira 313, Macuco | arena | -23.959173, -46.317490 | Esri World Geocoder point-address for “Rua Baptista Pereira 313, Macuco, Santos” (the Correios spelling of the street). Nominatim has the street as “Rua Doutor Batista Pereira” (OSM way 1025315824) but no door number. Reverse geocoding the point-address lands on that way. A nearby Esri POI named “Arena Santista de Beach Tennis” is about 15 m away (-23.959221, -46.317401). |
+| Família Beach Tennis Oficial, R. Conselheiro João Alfredo 281, Macuco | arena | -23.960964, -46.312347 | Esri World Geocoder point-address, score 98.72, “Rua Conselheiro Joao Alfredo 281”, CEP 11015-220 (ViaCEP: Rua Conselheiro João Alfredo, Macuco). OSM maps the same street as “Rua João Alfredo” (ways 359695870 and 195729016). Nominatim reverse of this coordinate returns that street. Neighboring point-addresses (50 and 200) fall along the same ways as the number increases. |
+| Point do Lelis, beach at Canal 1 | beach | -23.9704177, -46.3456649 | OpenStreetMap. Southern vertex of waterway “Canal 1” (way 368068231), coincident with the coastline, in Pompéia / José Menino. Queried through the public Overpass instance at overpass.openstreetmap.fr (planet timestamp 2026-11-28). |
+| Point do Italiano, beach in front of Av. Conselheiro Nébias | beach | -23.9747005, -46.3243877 | OpenStreetMap coastline vertex closest to the longitude of the junction of Av. Conselheiro Nébias and Av. Vicente de Carvalho (the orla), node -23.9727676, -46.3242056. That shoreline point is about 216 m south of the junction, in Boqueirão. |
+
+The brief also described Point do Italiano as between Canal 4 and Canal 5. On OSM the numbered canal mouths put the Nébias shoreline between Canal 3 (-46.329544) and Canal 4 (-46.322551), about 170 m west of the Canal 4 mouth, not between Canal 4 and Canal 5. The pin uses the avenue landmark, which is unambiguous on the map and matches how the spot is usually named (Conselheiro Nébias, Boqueirão). It is not a midpoint invented between Canal 4 and Canal 5.
+
+Every point has `covered: false`. The owner confirmed that none of them is covered. The rules still skip rain and cloud cover when `covered` is true, so a roof can be flipped on later without changing the formula.
+
+## Weather
+
+Forecasts come from the [Open-Meteo](https://open-meteo.com/) free API. No API key.
+
+Open-Meteo’s [terms](https://open-meteo.com/en/terms) allow the free API for non-commercial use (under 10,000 calls/day) and require the [CC BY 4.0](https://open-meteo.com/en/license) attribution. **Bora Pro Play is a free non-commercial app**: no subscription, no ads. The screens credit “Clima por Open-Meteo”.
+
+`/api/weather` asks for all four points in one request (`America/Sao_Paulo`). Rain is the hourly millimetres at the clock hour (mm/h), not the daily total. If the API fails or the payload is incomplete, the UI shows an error and a retry. It does not invent a temperature or a verdict.
+
+The labels and cutoffs live in `src/lib/verdict-rules.ts` so they can be edited in one place. The final level is the worst variable. Wind by itself never reaches “não recomendado” (above 35 km/h it stays “arriscado”). Cloud cover never goes past “bom”.
+
+| | ótimo pra play | bom pra play | arriscado | não recomendado |
+| --- | --- | --- | --- | --- |
+| Vento | ≤ 12 km/h | 13–20 | 21–35, and above 35 (capped) | — |
+| Chuva na hora | 0 mm/h | ≤ 0,2 | > 0,2 e < 1 | ≥ 1 |
+| Temperatura | 22–30 °C | 18–21 ou 31–34 | < 18 ou 35–37 | ≥ 38 |
+| Nuvem | ≤ 40% | > 40% | — | — |
+
+## PWA
+
+The visible name, the document title, and the manifest `name` / `short_name` all read `APP_NAME` in `src/lib/brand.ts`. It is **Bora Pro Play** for now (the old name was btstatus). Renaming the app is that one string. The logo is the plain text placeholder in `src/components/logo.tsx`.
+
+`src/app/manifest.ts` is `standalone`, theme `#0A4A8F`, background `#FFFBF2`. Icons in `public/icons/` are the designer’s pin marks (`marca/`). `public/sw.js` is a service worker with a fetch handler: it precaches the shell and same-origin assets, and it does **not** cache `/api/weather`. Offline, the shell opens and the weather block shows the error state.
+
+## Design
+
+Visual system (areia / tinta / mar / sol, Lexend, Lucide, the type scale) comes from the design delivery. The old name in those files is not used. The logo is a text placeholder in `src/components/logo.tsx`; the `data-logo-slot="question"` mark is where the animated ball will go. Numbers in the reference screens are fictional and are not seeded.
+
+## Map
+
+Leaflet with OpenStreetMap tiles. No API key. Tile use is subject to the [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
