@@ -1,31 +1,41 @@
 "use client";
 
-import { Cloud, Droplets, Flag, Waves, Wind } from "lucide-react";
+import { Cloud, Droplets, Wind } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { BandBadge, BandMeter, BandMark } from "@/components/band-ui";
 import { HourlyStrip } from "@/components/hourly-strip";
-import { cardTone, WeatherBadge } from "@/components/weather-badge";
-import { VerdictIcon } from "@/components/sky-icon";
+import { Logo } from "@/components/logo";
 import { WeatherError } from "@/components/weather-error";
-import { kindLabel, POINTS } from "@/lib/points";
+import { BAND_LABEL, BAND_METER, bandClass, sceneSrc } from "@/lib/band";
+import { kindLabel, POINTS, type PointKind } from "@/lib/points";
 import { updatedLabel, useWeather } from "@/lib/use-weather";
-import { formatMm } from "@/lib/weather";
+import { formatMm, type RenderedForecast } from "@/lib/weather";
+import type { VerdictLevel } from "@/lib/verdict-rules";
+
+const LEGEND: VerdictLevel[] = ["otimo", "bom", "arriscado", "nao_recomendado"];
 
 export function DayScreen() {
   const { state, retry } = useWeather();
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-5 pb-8">
-      <Logo />
-      <header>
-        <p className="text-small text-tinta-600">
-          {state.status === "ready" ? state.data.dateLabel : "Santos/SP"}
-        </p>
-        <h1 className="text-h1">Como tá o dia?</h1>
-      </header>
+    <div className="flex flex-col px-4 pt-4 pb-8">
+      <div className="flex h-12 items-center">
+        <Logo />
+      </div>
+      <p className="mt-3.5 text-small text-tinta-600">
+        {state.status === "ready" ? state.data.dateLabel : "Santos/SP"}
+      </p>
+      <h1 className="text-h1 mt-0.5">Como tá o dia?</h1>
 
-      {state.status === "loading" ? <DaySkeleton /> : null}
-      {state.status === "error" ? <WeatherError onRetry={retry} /> : null}
+      {state.status === "loading" ? (
+        <div aria-busy="true" className="mt-4 h-64 animate-pulse rounded-xl bg-areia-200" />
+      ) : null}
+      {state.status === "error" ? (
+        <div className="mt-4">
+          <WeatherError onRetry={retry} />
+        </div>
+      ) : null}
       {state.status === "ready" ? <DayReady data={state.data} /> : null}
     </div>
   );
@@ -37,89 +47,82 @@ function DayReady({
   data: Extract<ReturnType<typeof useWeather>["state"], { status: "ready" }>["data"];
 }) {
   const day = data.day;
+  const tone = bandClass(day.verdict.level);
   const byId = new Map(data.points.map((point) => [point.id, point]));
 
   return (
     <>
-      <section className={`rounded-xl p-4 ${cardTone(day.verdict.level)}`}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-micro tracking-[0.08em] uppercase opacity-80">
-              <VerdictIcon level={day.verdict.level} size={16} />
-              Veredito agora
-            </p>
-            <h2 className="text-verdict mt-1">{day.verdict.label}</h2>
-          </div>
-          <p className="text-temp shrink-0">{day.temperatureC}°</p>
+      <section className={`hero ${tone}`}>
+        <div className="scene">
+          <Image
+            src={sceneSrc("praia", day.rainMmPerHour, day.cloudCoverPercent)}
+            alt=""
+            fill
+            unoptimized
+            className="object-cover object-[center_60%]"
+          />
+          <span className="temp">{day.temperatureC}°</span>
         </div>
-        <p className="mt-2 text-body text-white/90">{day.verdict.summary}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-white/25 pt-3">
-          <div>
-            <dt className="text-caption text-white/75">Vento</dt>
-            <dd className="mt-1 flex items-center gap-1 text-body-strong">
-              <Wind size={18} strokeWidth={2.25} aria-hidden="true" />
-              {day.windKmh} km/h
-            </dd>
-          </div>
-          <div>
-            <dt className="text-caption text-white/75">Chuva</dt>
-            <dd className="mt-1 flex items-center gap-1 text-body-strong">
-              <Droplets size={18} strokeWidth={2.25} aria-hidden="true" />
-              {formatMm(day.rainMmPerHour)} mm/h
-            </dd>
-          </div>
-          <div>
-            <dt className="text-caption text-white/75">Nuvem</dt>
-            <dd className="mt-1 flex items-center gap-1 text-body-strong">
-              <Cloud size={18} strokeWidth={2.25} aria-hidden="true" />
-              {day.cloudCoverPercent}%
-            </dd>
-          </div>
-        </dl>
+        <div className="hp">
+          <p className="l">
+            <BandMark level={day.verdict.level} size={16} />
+            Veredito de hoje
+          </p>
+          <h2 className="v">
+            <BandMark level={day.verdict.level} size={28} />
+            {BAND_LABEL[day.verdict.level]}
+          </h2>
+          <p className="mt-1 flex items-center gap-2 text-[14px] leading-[18px] font-semibold text-tinta-700">
+            <BandMeter level={day.verdict.level} />
+            faixa {BAND_METER[day.verdict.level]} de 4
+          </p>
+          <p className="s">{day.verdict.summary}</p>
+          <dl className="stats">
+            <div>
+              Vento
+              <b>
+                <Wind size={20} strokeWidth={2.25} aria-hidden="true" />
+                {day.windKmh} km/h
+              </b>
+            </div>
+            <div>
+              Chuva
+              <b>
+                <Droplets size={20} strokeWidth={2.25} aria-hidden="true" />
+                {formatMm(day.rainMmPerHour)} mm/h
+              </b>
+            </div>
+            <div>
+              Nuvem
+              <b>
+                <Cloud size={20} strokeWidth={2.25} aria-hidden="true" />
+                {day.cloudCoverPercent}%
+              </b>
+            </div>
+          </dl>
+        </div>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
+      <section className="mt-5">
+        <div className="mb-2.5 flex items-baseline justify-between">
           <h2 className="text-h2">Clima por point</h2>
-          <p className="text-caption text-tinta-600">{POINTS.length} points</p>
+          <p className="text-small text-tinta-600">{POINTS.length} points</p>
         </div>
         <ul className="flex flex-col gap-3">
           {POINTS.map((point) => {
             const forecast = byId.get(point.id);
             if (!forecast) return null;
-            const KindIcon = point.kind === "beach" ? Waves : Flag;
             return (
               <li key={point.id}>
-                <Link
-                  href={`/points/${point.id}`}
-                  className="block rounded-lg border-[1.5px] border-areia-200 bg-branco p-4 shadow-card"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-mar-100 text-mar-700">
-                      <KindIcon size={24} strokeWidth={2.25} aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-point-name">{point.name}</p>
-                        <p className="text-num-l shrink-0">{forecast.temperatureC}°</p>
-                      </div>
-                      <p className="text-small text-tinta-600">
-                        {kindLabel(point.kind)} · vento {forecast.windKmh} km/h
-                      </p>
-                      <div className="mt-2">
-                        <WeatherBadge level={forecast.verdict.level} label={forecast.verdict.label} />
-                      </div>
-                    </div>
-                  </div>
-                </Link>
+                <PointWeatherCard pointKind={point.kind} point={point} forecast={forecast} />
               </li>
             );
           })}
         </ul>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
+      <section className="mt-5">
+        <div className="mb-2.5 flex items-baseline justify-between gap-3">
           <h2 className="text-h2">Hoje por hora</h2>
           {day.verdict.bestWindowLabel ? (
             <p className="text-caption text-tinta-600">melhor: {day.verdict.bestWindowLabel}</p>
@@ -128,7 +131,19 @@ function DayReady({
         <HourlyStrip hours={day.hourly} />
       </section>
 
-      <p className="text-caption text-tinta-600">
+      <section className="card mt-4 p-3.5">
+        <p className="mb-1 text-small text-tinta-700">Como ler as faixas</p>
+        <ul>
+          {LEGEND.map((level) => (
+            <li key={level} className="flex min-h-11 items-center justify-between gap-3">
+              <BandBadge level={level} />
+              <BandMeter level={level} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="mt-4 text-caption text-tinta-600">
         Atualizado às {updatedLabel(data.fetchedAt)}.{" "}
         <a className="text-mar-700 underline" href="https://open-meteo.com/">
           Clima por Open-Meteo
@@ -139,13 +154,31 @@ function DayReady({
   );
 }
 
-function DaySkeleton() {
+function PointWeatherCard({
+  pointKind,
+  point,
+  forecast,
+}: {
+  pointKind: PointKind;
+  point: { id: string; name: string; neighborhood: string };
+  forecast: RenderedForecast;
+}) {
+  const mini = pointKind === "beach" ? "/ilustracoes/mini-point-praia.svg" : "/ilustracoes/mini-point-arena.svg";
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-live="polite">
-      <div className="h-48 animate-pulse rounded-xl bg-areia-200" />
-      <div className="h-28 animate-pulse rounded-lg bg-areia-200" />
-      <div className="h-28 animate-pulse rounded-lg bg-areia-200" />
-      <p className="text-small text-tinta-600">Consultando o clima…</p>
-    </div>
+    <Link href={`/points/${point.id}`} className="card wcard">
+      <Image className="mini64" src={mini} alt="" width={64} height={64} unoptimized />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-h3">{point.name}</p>
+          <p className="text-[26px] leading-[30px] font-bold tracking-[-0.02em]">{forecast.temperatureC}°</p>
+        </div>
+        <p className="text-caption text-tinta-600">
+          {kindLabel(pointKind)} · {point.neighborhood}
+        </p>
+        <div className="mt-2">
+          <BandBadge level={forecast.verdict.level} />
+        </div>
+      </div>
+    </Link>
   );
 }

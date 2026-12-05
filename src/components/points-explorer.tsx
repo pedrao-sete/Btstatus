@@ -1,25 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { ChevronRight, List, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
-import { WeatherBadge } from "@/components/weather-badge";
+import { BandBadge } from "@/components/band-ui";
 import { WeatherError } from "@/components/weather-error";
-import { cardTone } from "@/components/weather-badge";
-import { VerdictIcon } from "@/components/sky-icon";
-import { kindLabel, POINTS, type PointKind } from "@/lib/points";
+import { kindLabel, POINTS, type Point, type PointKind } from "@/lib/points";
 import { useWeather } from "@/lib/use-weather";
 import { formatMm, type RenderedForecast } from "@/lib/weather";
 
-const PointsMap = dynamic(
-  () => import("@/components/points-map").then((mod) => mod.PointsMap),
-  {
-    ssr: false,
-    loading: () => <div className="h-full animate-pulse bg-areia-200" />,
-  },
-);
+const PointsMap = dynamic(() => import("@/components/points-map").then((mod) => mod.PointsMap), {
+  ssr: false,
+  loading: () => <div className="h-full animate-pulse bg-areia-200" />,
+});
 
 type Filter = "todos" | PointKind;
 type View = "lista" | "mapa";
@@ -27,6 +23,7 @@ type View = "lista" | "mapa";
 export function PointsExplorer() {
   const [view, setView] = useState<View>("lista");
   const [filter, setFilter] = useState<Filter>("todos");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { state, retry } = useWeather();
 
   const points = useMemo(
@@ -35,26 +32,24 @@ export function PointsExplorer() {
   );
   const forecasts =
     state.status === "ready" ? new Map(state.data.points.map((point) => [point.id, point])) : undefined;
-  const day = state.status === "ready" ? state.data.day : null;
-
-  function chooseView(next: View) {
-    setView(next);
-    const url = next === "mapa" ? "/points?vista=mapa" : "/points";
-    window.history.replaceState(null, "", url);
-  }
+  const selected = points.find((point) => point.id === selectedId) ?? null;
+  const selectedForecast = selected && forecasts ? forecasts.get(selected.id) : undefined;
+  const raining =
+    state.status === "ready" &&
+    state.data.points.some((point) => point.rainMmPerHour > 0.2);
 
   return (
     <AppShell scroll={view === "lista"}>
-      <div className={view === "mapa" ? "flex min-h-0 flex-1 flex-col" : "px-4 pt-5 pb-6"}>
-        <div className={view === "mapa" ? "px-4 pt-5 pb-3" : ""}>
+      <div className={view === "mapa" ? "flex min-h-0 flex-1 flex-col" : "px-4 pt-4 pb-6"}>
+        <div className={view === "mapa" ? "border-b-2 border-tinta-900 px-4 pt-4 pb-3" : ""}>
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-h1">Points</h1>
-            <div className="flex rounded-full bg-areia-100 p-1" role="group" aria-label="Visualização">
-              <ToggleButton active={view === "lista"} onClick={() => chooseView("lista")} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
-              <ToggleButton active={view === "mapa"} onClick={() => chooseView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />
+            <div className="flex h-12 rounded-[14px] border-[1.5px] border-borda-forte bg-areia-100 p-[3px]" role="group" aria-label="Visualização">
+              <ToggleButton active={view === "lista"} onClick={() => { setView("lista"); setSelectedId(null); }} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
+              <ToggleButton active={view === "mapa"} onClick={() => setView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />
             </div>
           </div>
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtro">
+          <div className="mt-3.5 flex gap-2 overflow-x-auto" role="group" aria-label="Filtro">
             <FilterChip active={filter === "todos"} onClick={() => setFilter("todos")} label="Todos" />
             <FilterChip active={filter === "beach"} onClick={() => setFilter("beach")} label="Praia" />
             <FilterChip active={filter === "arena"} onClick={() => setFilter("arena")} label="Arena" />
@@ -62,27 +57,36 @@ export function PointsExplorer() {
         </div>
 
         {view === "mapa" ? (
-          <div className="flex min-h-0 flex-1 flex-col">
+          <div className="relative min-h-0 flex-1">
+            <PointsMap
+              points={points}
+              forecasts={forecasts}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              raining={raining}
+            />
             {state.status === "error" ? (
-              <div className="px-4 pb-3">
+              <div className="absolute inset-x-3 top-3 z-30">
                 <WeatherError onRetry={retry} />
               </div>
             ) : null}
-            <div className="min-h-0 flex-1">
-              <PointsMap points={points} forecasts={forecasts} />
-            </div>
+            {selected ? (
+              <div className="absolute inset-x-0 bottom-0 z-30">
+                <PointSheet
+                  point={selected}
+                  forecast={selectedForecast}
+                  onClose={() => setSelectedId(null)}
+                />
+              </div>
+            ) : null}
           </div>
         ) : (
           <div className="mt-4 flex flex-col gap-3">
             {state.status === "error" ? <WeatherError onRetry={retry} /> : null}
-            {day && (day.verdict.level === "arriscado" || day.verdict.level === "nao_recomendado") ? (
-              <DayBanner day={day} />
-            ) : null}
             {state.status === "loading" ? (
               <div aria-busy="true" className="flex flex-col gap-3">
-                <div className="h-28 animate-pulse rounded-lg bg-areia-200" />
-                <div className="h-28 animate-pulse rounded-lg bg-areia-200" />
-                <p className="text-small text-tinta-600">Consultando o clima…</p>
+                <div className="h-36 animate-pulse rounded-lg bg-areia-200" />
+                <div className="h-36 animate-pulse rounded-lg bg-areia-200" />
               </div>
             ) : null}
             {points.length === 0 ? (
@@ -91,36 +95,33 @@ export function PointsExplorer() {
               <ul className="flex flex-col gap-3">
                 {points.map((point) => {
                   const forecast = forecasts?.get(point.id);
+                  const mini = point.kind === "beach" ? "/ilustracoes/mini-point-praia.svg" : "/ilustracoes/mini-point-arena.svg";
                   return (
                     <li key={point.id}>
-                      <Link
-                        href={`/points/${point.id}`}
-                        className="flex items-center gap-3 rounded-lg border-[1.5px] border-areia-200 bg-branco p-4 shadow-card"
-                      >
+                      <Link href={`/points/${point.id}`} className="card flex items-start gap-3 p-3.5">
+                        <Image className="mini72" src={mini} alt="" width={72} height={72} unoptimized />
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <p className="text-point-name">{point.name}</p>
-                            {forecast ? (
-                              <WeatherBadge level={forecast.verdict.level} label={forecast.verdict.label} />
-                            ) : null}
-                          </div>
-                          <p className="text-small text-tinta-600">
+                          <p className="text-point-name">{point.name}</p>
+                          <p className="text-caption text-tinta-600">
                             {kindLabel(point.kind)} · {point.neighborhood}
                           </p>
-                          <p className="mt-2 text-body text-tinta-900">
-                            {forecast ? (
-                              <>
+                          {forecast ? (
+                            <>
+                              <div className="mt-2">
+                                <BandBadge level={forecast.verdict.level} />
+                              </div>
+                              <p className="mt-2 text-body text-tinta-900">
                                 <span className="text-num-l">{forecast.temperatureC}°</span>
                                 <span className="ml-2 text-small text-tinta-600">
                                   vento {forecast.windKmh} km/h · chuva {formatMm(forecast.rainMmPerHour)} mm/h
                                 </span>
-                              </>
-                            ) : (
-                              <span className="text-small text-tinta-600">Clima carregando…</span>
-                            )}
-                          </p>
+                              </p>
+                            </>
+                          ) : (
+                            <p className="mt-2 text-small text-tinta-600">Clima carregando…</p>
+                          )}
                         </div>
-                        <ChevronRight className="shrink-0 text-tinta-400" size={24} strokeWidth={2.25} aria-hidden="true" />
+                        <ChevronRight className="mt-1 shrink-0 text-tinta-400" size={24} strokeWidth={2.25} aria-hidden="true" />
                       </Link>
                     </li>
                   );
@@ -134,15 +135,44 @@ export function PointsExplorer() {
   );
 }
 
-function DayBanner({ day }: { day: RenderedForecast }) {
+function PointSheet({
+  point,
+  forecast,
+  onClose,
+}: {
+  point: Point;
+  forecast: RenderedForecast | undefined;
+  onClose: () => void;
+}) {
   return (
-    <div className={`rounded-lg px-4 py-3 ${cardTone(day.verdict.level)}`}>
-      <p className="flex items-center gap-2 text-body-strong">
-        <VerdictIcon level={day.verdict.level} size={18} />
-        {day.verdict.label}
-      </p>
-      <p className="mt-1 text-small text-white/90">{day.verdict.summary}</p>
-    </div>
+    <section className="sheet" aria-label={point.name}>
+      <button type="button" className="grab block" aria-label="Fechar" onClick={onClose} />
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-h2">{point.name}</h2>
+          <p className="text-caption text-tinta-600">{point.address}</p>
+        </div>
+        <p className="text-[32px] leading-9 font-bold tracking-[-0.02em]">
+          {forecast ? `${forecast.temperatureC}°` : "—"}
+        </p>
+      </div>
+      {forecast ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <BandBadge level={forecast.verdict.level} />
+          <p className="text-small text-tinta-700">
+            vento {forecast.windKmh} km/h · chuva {formatMm(forecast.rainMmPerHour)} mm/h
+          </p>
+        </div>
+      ) : (
+        <p className="mt-2 text-small text-tinta-600">Clima indisponível.</p>
+      )}
+      <Link
+        href={`/points/${point.id}`}
+        className="mt-3 flex h-14 items-center justify-center rounded-2xl bg-mar-700 text-cta text-white shadow-cta"
+      >
+        Ver point
+      </Link>
+    </section>
   );
 }
 
@@ -162,7 +192,7 @@ function ToggleButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex h-12 items-center gap-1.5 rounded-full px-3 text-small ${active ? "bg-mar-700 text-white" : "text-tinta-700"}`}
+      className={`flex h-full items-center gap-1.5 rounded-[11px] px-3.5 text-small ${active ? "bg-mar-700 text-white" : "text-tinta-600"}`}
     >
       {icon}
       {label}
@@ -184,7 +214,7 @@ function FilterChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`h-12 shrink-0 rounded-full px-4 text-small ${active ? "bg-tinta-900 text-white" : "border-[1.5px] border-borda-forte bg-branco text-tinta-900"}`}
+      className={`flex h-12 shrink-0 items-center rounded-full px-4 text-small ${active ? "border-[1.5px] border-tinta-900 bg-tinta-900 text-white" : "border-[1.5px] border-borda-forte bg-branco text-tinta-900"}`}
     >
       {label}
     </button>

@@ -58,6 +58,7 @@ export type RenderedHour = {
   hourLabel: string;
   temperatureC: number;
   rainMmPerHour: number;
+  cloudCoverPercent: number;
   level: VerdictLevel;
   inBestWindow: boolean;
   past: boolean;
@@ -166,6 +167,7 @@ export function renderForecast(input: {
         hourLabel: `${String(hour.hour).padStart(2, "0")}h`,
         temperatureC: Math.round(hour.temperatureC),
         rainMmPerHour: hour.rainMmPerHour,
+        cloudCoverPercent: Math.round(hour.cloudCoverPercent),
         level,
         inBestWindow: window ? hour.hour >= window.startHour && hour.hour < window.endHour : false,
         past: hour.hour < now.hour,

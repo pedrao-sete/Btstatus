@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/lowpoly.css";
 
 @theme inline {
   --font-sans: var(--font-lexend), "Lexend", system-ui, sans-serif;
@@ -19,22 +21,28 @@
   --color-sol-400: #ffc21a;
   --color-sol-200: #ffe48a;
   --color-sol-100: #fff1bf;
-  --color-ok-700: #085a2c;
-  --color-ok-100: #d9f3e0;
-  --color-vento-800: #6a4300;
-  --color-vento-100: #ffe6a3;
   --color-chuva-800: #0b3a6b;
   --color-chuva-700: #1456a8;
   --color-chuva-100: #d6e6fb;
-  --color-perigo-700: #a81d14;
-  --color-perigo-100: #fde0dc;
+  --color-otimo-700: #085a2c;
+  --color-otimo-500: #2e9e55;
+  --color-otimo-100: #d9f3e0;
+  --color-bom-700: #0b5d6b;
+  --color-bom-500: #1ea7b5;
+  --color-bom-100: #d2f1f3;
+  --color-arriscado-800: #6a4300;
+  --color-arriscado-500: #f5a300;
+  --color-arriscado-100: #ffe6a3;
+  --color-nao-700: #9b170f;
+  --color-nao-500: #e8472f;
+  --color-nao-100: #fde0dc;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --radius-lg: 1.125rem;
   --radius-xl: 1.5rem;
 
-  --shadow-card: 0 1px 0 rgba(10, 27, 45, 0.06), 0 4px 12px rgba(10, 27, 45, 0.08);
+  --shadow-card: 0 3px 0 #0a1b2d;
   --shadow-float: 0 -4px 16px rgba(10, 27, 45, 0.1);
   --shadow-cta: 0 4px 0 #0a1b2d;
 
@@ -110,19 +118,10 @@ body {
   outline-offset: 2px;
 }
 
-.leaflet-container {
-  height: 100%;
-  width: 100%;
-  background: #e8dbbe;
+.maplibregl-map {
   font-family: inherit;
-  z-index: 0;
 }
 
-.leaflet-popup-content {
-  margin: 10px 12px;
-}
-
-.leaflet-popup-content a {
-  color: #0a4a8f;
-  font-weight: 600;
+.maplibregl-ctrl-attrib {
+  display: none;
 }

@@ -46,6 +46,15 @@ export const POINTS: Point[] = [
     neighborhood: "Boqueirão",
     city: "Santos",
     state: "SP",
+    /**
+     * TODO(owner): position not settled. Do not replace this coordinate.
+     * Owner: on the beach between Canal 4 and Canal 5, in front of Av. Conselheiro Nébias.
+     * OSM: the south end of Conselheiro Nébias is between Canal 3 and Canal 4,
+     * about 170 m west of the Canal 4 mouth. This pin is that shoreline
+     * (-23.9747005, -46.3243877).
+     * The design file mapa/pins-geo.json puts "italiano" between canals 4 and 5
+     * at -23.9764462, -46.3206195. We asked the owner which spot is right.
+     */
     latitude: -23.9747005,
     longitude: -46.3243877,
     covered: false,
@@ -83,3 +92,17 @@ export function getPoint(id: string): Point | undefined {
 export function kindLabel(kind: PointKind): string {
   return kind === "beach" ? "Praia" : "Arena";
 }
+
+/**
+ * Canal mouths on the Santos shoreline, from the designer's OSM extract
+ * (mapa/pins-geo.json `mouth`). These are map chips, not play points.
+ */
+export const CANAL_MOUTHS: Record<string, { latitude: number; longitude: number }> = {
+  C1: { latitude: -23.97042, longitude: -46.34566 },
+  C2: { latitude: -23.97094, longitude: -46.33949 },
+  C3: { latitude: -23.97286, longitude: -46.32954 },
+  C4: { latitude: -23.97563, longitude: -46.32255 },
+  C5: { latitude: -23.97923, longitude: -46.31668 },
+  C6: { latitude: -23.98503, longitude: -46.31086 },
+  C7: { latitude: -23.99005, longitude: -46.29923 },
+};

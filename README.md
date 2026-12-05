@@ -56,8 +56,10 @@ The visible name, the document title, and the manifest `name` / `short_name` all
 
 ## Design
 
-Visual system (areia / tinta / mar / sol, Lexend, Lucide, the type scale) comes from the design delivery. The old name in those files is not used. The logo is a text placeholder in `src/components/logo.tsx`; the `data-logo-slot="question"` mark is where the animated ball will go. Numbers in the reference screens are fictional and are not seeded.
+The low-poly look is driven by `src/styles/tokens.css` (from the design delivery) and `src/styles/lowpoly.css`. Illustrations live in `public/ilustracoes/`. Band labels on screen are “ótimo pro play”, “bom pro play”, “arriscado”, and “não recomendado”. The scoring cutoffs stay in `src/lib/verdict-rules.ts`. The header logo is plain text from `APP_NAME`. Counts of players, friends, and points in the mockups are not seeded.
 
 ## Map
 
-Leaflet with OpenStreetMap tiles. No API key. Tile use is subject to the [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+MapLibre GL with `src/styles/map-style.json` and OpenFreeMap vector tiles. No API key. The “© OpenStreetMap” credit stays on the map. Tap a pin for the summary sheet and “Ver point”.
+
+Point do Italiano is still open. The app keeps the shoreline in front of Av. Conselheiro Nébias (between canals 3 and 4). `mapa/pins-geo.json` places it between canals 4 and 5. There is a TODO on that coordinate in `src/lib/points.ts`. Do not swap it until the owner decides.
