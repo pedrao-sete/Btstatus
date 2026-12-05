@@ -1,8 +1,8 @@
 # Bora Pro Play
 
-Free mobile-first PWA for beach tennis in Santos/SP, Brazil. This first delivery is the installable shell, the point list and map, and a same-day weather verdict per point.
+Free mobile-first PWA for beach tennis in Santos/SP, Brazil. The first delivery is the installable shell, the point list and map, and a same-day weather verdict per point. The second delivery adds login, check-in, and intent to play.
 
-UI copy is pt-BR. There is no login, check-in, scoreboard, or friends yet. `src/lib/check-ins.ts` is the seam for the next delivery: a check-in references a point id and stays out of the static catalog in `src/lib/points.ts`.
+UI copy is pt-BR. There is no nickname, avatar, profile, or friends yet. Check-ins and intents stay out of the static catalog in `src/lib/points.ts`.
 
 ## Stack
 
@@ -63,3 +63,44 @@ The low-poly look is driven by `src/styles/tokens.css` (from the design delivery
 MapLibre GL with `src/styles/map-style.json` and OpenFreeMap vector tiles. No API key. The “© OpenStreetMap” credit stays on the map. Tap a pin for the summary sheet and “Ver point”.
 
 Point do Italiano is still open. The app keeps the shoreline in front of Av. Conselheiro Nébias (between canals 3 and 4). `mapa/pins-geo.json` places it between canals 4 and 5. There is a TODO on that coordinate in `src/lib/points.ts`. Do not swap it until the owner decides.
+
+## Login, check-in, and intent
+
+Weather cutoffs are unchanged. Login, check-in, and “vou jogar” are new routes and do not rewrite the verdict.
+
+Configurable numbers live in `src/lib/play-config.ts`:
+
+| Setting | Default |
+| --- | --- |
+| Check-in radius | 200 m |
+| GPS accuracy that asks the player to try again | 50 m |
+| Points per accepted check-in | +10 |
+| One check-in per point per local day | on, until the points rule exists |
+| Magic link lifetime | 15 minutes |
+| Resend wait | 60 seconds |
+| “Chamar amigos” | Web Share API, then copy the link. Invite text is a placeholder. |
+
+Counts are distinct players from stored check-ins (today, America/Sao_Paulo) and intents (same point, local day, and hour). Zero stays zero. The UI does not invent friends or a points total.
+
+### What Pedrão has to create
+
+Nothing is provisioned yet. Until the variables below exist, production shows “Login ainda não configurado” and does not create users.
+
+1. A free [Supabase](https://supabase.com/) project.
+2. In that project, Authentication → Providers → Email enabled (magic link, no password).
+3. Authentication → Providers → Google, using a Google Cloud OAuth client (Web). Authorized JavaScript origins: the Vercel URL and `http://localhost:3000`. Authorized redirect URI in Google: the Supabase callback (`https://<project-ref>.supabase.co/auth/v1/callback`).
+4. In Supabase URL configuration, add the site origin and `https://<the-app>/entrar/callback` (and `http://localhost:3000/entrar/callback` for local Supabase tests) as redirect URLs.
+5. Run `supabase/migrations/20261215000000_presence.sql` in the SQL editor. It creates `check_ins` and `play_intents` with row level security: any signed-in player can read them; only the owner can insert, and only the owner can update or delete an intent.
+6. Put these in the host environment (Vercel and `.env.local`). `.env.example` lists the names. Do not commit values.
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+```
+
+Google sign-in uses the official Google Identity Services button when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set, then `signInWithIdToken` on Supabase. Email uses `signInWithOtp` and returns to `/entrar/callback`.
+
+### Local mode (no accounts)
+
+`NEXT_PUBLIC_DEV_AUTH=1` stores the session, the magic link, check-ins, and intents in `localStorage` (`bpp-dev-auth-v1`). It is for `next dev` only. A production build (`NODE_ENV=production`) ignores the flag even if it is set. `?devGps=near` and `?devGps=far` place a fake GPS fix 37 m and 1,5 km north of the chosen point, and only while that dev flag is on. They are not used in production.

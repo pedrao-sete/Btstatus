@@ -37,6 +37,14 @@ export function DayScreen() {
         </div>
       ) : null}
       {state.status === "ready" ? <DayReady data={state.data} /> : null}
+      <div className="mt-6 flex flex-col gap-2">
+        <Link className="btn p" href="/check-in">
+          Fazer check-in
+        </Link>
+        <Link className="btn s" href="/jogar">
+          Vou jogar hoje
+        </Link>
+      </div>
     </div>
   );
 }
