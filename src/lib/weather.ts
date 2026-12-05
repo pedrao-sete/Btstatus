@@ -1,6 +1,7 @@
 import {
   VERDICT_RANK,
   verdictForSample,
+  verdictRules,
   type PlaySample,
   type VerdictFactor,
   type VerdictLevel,
@@ -42,16 +43,51 @@ const FACTOR_LINE: Record<VerdictFactor, (sample: PlaySample) => string> = {
 };
 
 export function summarize(result: VerdictResult, sample: PlaySample): string {
-  if (result.level === "otimo") {
-    return result.ignored.length > 0
-      ? "Quadra coberta. Vento e temperatura estão ótimos nesta hora."
-      : "Nesta hora vento, chuva, temperatura e nuvem estão ótimos.";
-  }
+  if (result.level === "otimo") return "Nesta hora o tempo está ótimo.";
 
   const limiting = result.limiting.map((factor) => FACTOR_LINE[factor](sample)).join(" e ");
-  const coveredNote =
-    result.ignored.length > 0 ? " Chuva e nuvem ficam de fora: quadra coberta." : "";
-  return `Nesta hora pesa ${limiting}.${coveredNote}`;
+  return `Nesta hora pesa ${limiting}.`;
+}
+
+type DayPeriod = "manha" | "tarde" | "noite";
+
+function dayPeriod(hour: number): DayPeriod {
+  if (hour < 12) return "manha";
+  if (hour < 18) return "tarde";
+  return "noite";
+}
+
+function rainHead(periods: DayPeriod[]): string {
+  if (periods.length === 1 && periods[0] === "manha") return "Chuva de manhã.";
+  if (periods.length === 1 && periods[0] === "tarde") return "Chuva à tarde.";
+  if (periods.length === 1 && periods[0] === "noite") return "Chuva à noite.";
+  if (periods.length >= 3) return "Chuva o dia todo.";
+  if (periods[0] === "manha" && periods[1] === "tarde") return "Chuva de manhã à tarde.";
+  if (periods[0] === "tarde" && periods[1] === "noite") return "Chuva à tarde e à noite.";
+  return "Chuva o dia todo.";
+}
+
+/**
+ * Rain copy from the day's hourly mm, e.g. "Chuva à tarde. Praia só até 12h."
+ * The hour and the period come from those hours. No covered-arena sentence.
+ * Returns null when the day has no rainy play hour.
+ */
+export function rainSummary(hours: HourPoint[], date: string): string | null {
+  const rainyAbove = verdictRules.rainMmPerHour.bomMax;
+  const play = hours
+    .filter((hour) => hour.date === date && hour.hour >= PLAY_START_HOUR && hour.hour <= PLAY_END_HOUR)
+    .sort((a, b) => a.hour - b.hour);
+  const rainy = play.filter((hour) => hour.rainMmPerHour > rainyAbove);
+  if (play.length === 0 || rainy.length === 0) return null;
+
+  const periods = [...new Set(rainy.map((hour) => dayPeriod(hour.hour)))];
+  const head = rainHead(periods);
+  const firstRain = rainy[0];
+  const dryBefore = play.some(
+    (hour) => hour.hour < firstRain.hour && hour.rainMmPerHour <= rainyAbove,
+  );
+  if (!dryBefore) return head;
+  return `${head} Praia só até ${firstRain.hour}h.`;
 }
 
 export type RenderedHour = {
@@ -155,9 +191,9 @@ export function renderForecast(input: {
     })),
   );
   const windowLabel = window ? `${window.startHour}h às ${window.endHour}h` : null;
-  const summary = windowLabel
-    ? `${summarize(result, sample)} Melhor janela: ${windowLabel}.`
-    : summarize(result, sample);
+  const rainLine = input.covered ? null : rainSummary(input.hours, now.date);
+  const factorLine = summarize(result, sample);
+  const summary = rainLine ?? (windowLabel ? `${factorLine} Melhor janela: ${windowLabel}.` : factorLine);
 
   const hourly = input.hours
     .filter((hour) => hour.date === now.date && hour.hour >= 8 && hour.hour <= 20 && hour.hour % 2 === 0)

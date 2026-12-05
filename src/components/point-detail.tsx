@@ -84,17 +84,14 @@ export function PointDetail({ point }: { point: Point }) {
                 ) : null}
               </section>
 
-              <p className="text-body text-tinta-900">{forecast.verdict.summary}</p>
-
-              {forecast.rainMmPerHour > 0.2 ? (
+              {forecast.verdict.summary.startsWith("Chuva") ? (
                 <div className="warn">
                   <Droplets size={22} strokeWidth={2.25} aria-hidden="true" />
-                  <p>
-                    <b>Chuva nesta hora</b>
-                    {formatMm(forecast.rainMmPerHour)} mm/h na hora do jogo. A cor azul é a condição, não a faixa.
-                  </p>
+                  <p>{forecast.verdict.summary}</p>
                 </div>
-              ) : null}
+              ) : (
+                <p className="text-body text-tinta-900">{forecast.verdict.summary}</p>
+              )}
 
               <section>
                 <h2 className="text-h2">Por hora</h2>
@@ -112,12 +109,6 @@ export function PointDetail({ point }: { point: Point }) {
               {point.neighborhood}, {point.city}-{point.state}
             </p>
           </section>
-
-          {point.kind === "arena" ? (
-            <p className="text-small text-tinta-600">
-              Sem cobertura. Chuva e nuvem entram no veredito.
-            </p>
-          ) : null}
 
           <a
             href={`https://www.openstreetmap.org/directions?to=${point.latitude}%2C${point.longitude}#map=17/${point.latitude}/${point.longitude}`}
