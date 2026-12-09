@@ -4,7 +4,7 @@
  * Bands are continuous: a value just above a cutoff falls in the next band.
  * Wind never reaches "não recomendado" by itself; above 35 km/h it stays
  * "arriscado". Cloud cover never goes past "bom".
- * A covered court ignores rain and cloud cover.
+ * A covered court ignores rain. Wind, temperature, and cloud still count.
  */
 
 export const VERDICT_LEVELS = ["otimo", "bom", "arriscado", "nao_recomendado"] as const;
@@ -65,7 +65,7 @@ export type VerdictResult = {
   factors: Record<VerdictFactor, VerdictLevel>;
   /** Factors that land on the final level. Empty when everything is ótimo. */
   limiting: VerdictFactor[];
-  /** Rain and cloud are scored but left out of the final level. */
+  /** Rain is scored but left out of the final level when the court is covered. */
   ignored: VerdictFactor[];
 };
 
@@ -114,7 +114,7 @@ export function verdictForSample(
     temperature: scoreTemperature(sample.temperatureC),
     cloud: scoreCloud(sample.cloudCoverPercent),
   };
-  const ignored: VerdictFactor[] = covered ? ["rain", "cloud"] : [];
+  const ignored: VerdictFactor[] = covered ? ["rain"] : [];
   const counted = (Object.keys(factors) as VerdictFactor[]).filter(
     (factor) => !ignored.includes(factor),
   );

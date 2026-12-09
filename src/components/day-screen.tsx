@@ -8,7 +8,7 @@ import { HourlyStrip } from "@/components/hourly-strip";
 import { Logo } from "@/components/logo";
 import { WeatherError } from "@/components/weather-error";
 import { BAND_LABEL, BAND_METER, bandClass, sceneSrc } from "@/lib/band";
-import { kindLabel, POINTS, type PointKind } from "@/lib/points";
+import { courtsLabel, kindLabel, POINTS, type PointKind } from "@/lib/points";
 import { updatedLabel, useWeather } from "@/lib/use-weather";
 import { formatMm, type RenderedForecast } from "@/lib/weather";
 import type { VerdictLevel } from "@/lib/verdict-rules";
@@ -37,6 +37,14 @@ export function DayScreen() {
         </div>
       ) : null}
       {state.status === "ready" ? <DayReady data={state.data} /> : null}
+      <div className="mt-6 flex flex-col gap-2">
+        <Link className="btn p" href="/check-in">
+          Fazer check-in
+        </Link>
+        <Link className="btn s" href="/jogar">
+          Vou jogar hoje
+        </Link>
+      </div>
     </div>
   );
 }
@@ -160,7 +168,7 @@ function PointWeatherCard({
   forecast,
 }: {
   pointKind: PointKind;
-  point: { id: string; name: string; neighborhood: string };
+  point: { id: string; name: string; neighborhood: string; courts?: { total: number; covered: number } };
   forecast: RenderedForecast;
 }) {
   const mini = pointKind === "beach" ? "/ilustracoes/mini-point-praia.svg" : "/ilustracoes/mini-point-arena.svg";
@@ -175,6 +183,7 @@ function PointWeatherCard({
         <p className="text-caption text-tinta-600">
           {kindLabel(pointKind)} · {point.neighborhood}
         </p>
+        {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         <div className="mt-2">
           <BandBadge level={forecast.verdict.level} />
         </div>

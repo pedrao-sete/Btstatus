@@ -115,14 +115,28 @@ describe("final level", () => {
     assert.deepEqual(result.limiting, ["wind", "rain"]);
   });
 
-  it("ignores rain and cloud when the court is covered", () => {
+  it("ignores heavy rain on a covered court and still counts cloud", () => {
     const soaked = verdictForSample(
+      { ...calm, rainMmPerHour: 3, cloudCoverPercent: 10 },
+      { covered: true },
+    );
+    assert.equal(soaked.factors.rain, "nao_recomendado");
+    assert.equal(soaked.level, "otimo");
+    assert.equal(soaked.label, "ótimo pra play");
+    assert.deepEqual(soaked.ignored, ["rain"]);
+
+    const cloudy = verdictForSample(
       { ...calm, rainMmPerHour: 3, cloudCoverPercent: 100 },
       { covered: true },
     );
-    assert.equal(soaked.level, "otimo");
-    assert.equal(soaked.label, "ótimo pra play");
-    assert.deepEqual(soaked.ignored, ["rain", "cloud"]);
+    assert.equal(cloudy.factors.cloud, "bom");
+    assert.equal(cloudy.level, "bom");
+    assert.deepEqual(cloudy.limiting, ["cloud"]);
+
+    const open = verdictForSample({ ...calm, rainMmPerHour: 3, cloudCoverPercent: 10 });
+    assert.equal(open.level, "nao_recomendado");
+    assert.deepEqual(open.limiting, ["rain"]);
+    assert.deepEqual(open.ignored, []);
 
     const hot = verdictForSample(
       { ...calm, rainMmPerHour: 0, temperatureC: 39 },

@@ -11,11 +11,18 @@ export type Point = {
   latitude: number;
   longitude: number;
   /**
-   * Covered roof. The owner confirmed that no point is covered right now.
-   * A covered court would ignore rain and cloud cover in the verdict.
+   * When true, the verdict ignores rain. Wind, temperature, and cloud
+   * still use the cutoffs in verdict-rules.ts.
    */
   covered: boolean;
+  /** Court mix. Only set when the owner has counted covered and open courts. */
+  courts?: { total: number; covered: number };
 };
+
+export function courtsLabel(courts: { total: number; covered: number } | undefined): string | null {
+  if (!courts) return null;
+  return `${courts.covered} de ${courts.total} quadras cobertas`;
+}
 
 /**
  * Coordinates were geocoded, not estimated.
@@ -82,6 +89,26 @@ export const POINTS: Point[] = [
     latitude: -23.960964,
     longitude: -46.312347,
     covered: false,
+  },
+  {
+    id: "arena-bts",
+    name: "Arena BTS",
+    kind: "arena",
+    address: "R. Alexandre Martins, 80",
+    neighborhood: "Aparecida",
+    city: "Santos",
+    state: "SP",
+    /**
+     * Mall centroid, not an exact court position. The owner says Arena BTS
+     * is in the same place as Arena EVO, on the G4 level of Praiamar Shopping
+     * (Rua Alexandre Martins 80, Aparecida, Santos). This coordinate is the
+     * OSM Nominatim centroid of Praiamar Shopping: -23.9774575, -46.3093253.
+     * Five courts: three covered, two open. The verdict follows the covered ones.
+     */
+    latitude: -23.9774575,
+    longitude: -46.3093253,
+    covered: true,
+    courts: { total: 5, covered: 3 },
   },
 ];
 
