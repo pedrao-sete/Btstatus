@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { BandBadge, BandMeter, ConditionIcon } from "@/components/band-ui";
 import { FlowFrame, FlowNav } from "@/components/flow-nav";
 import { usePlaySession } from "@/components/play-session";
+import { useClientNow } from "@/components/use-client-now";
 import { bandClass, sceneSrc } from "@/lib/band";
 import { getPoint, POINTS, type Point } from "@/lib/points";
 import { playConfig } from "@/lib/play-config";
@@ -17,7 +18,7 @@ import type { HourPoint } from "@/lib/weather";
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
-function saoPauloParts(date = new Date()) {
+function saoPauloParts(date: Date) {
   const fmt = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
@@ -58,9 +59,10 @@ export function IntentWhenScreen() {
   const preset = params.get("point");
   const [series, setSeries] = useState<Series[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const today = saoPauloParts();
-  const days = [0, 1, 2, 3, 4].map((offset) => addDays(today.date, offset));
-  const [day, setDay] = useState(params.get("day") || today.date);
+  const now = useClientNow();
+  const today = now ? saoPauloParts(now) : null;
+  const days = today ? [0, 1, 2, 3, 4].map((offset) => addDays(today.date, offset)) : [];
+  const [day, setDay] = useState(params.get("day") || "");
   const [hour, setHour] = useState<number | null>(params.get("hour") ? Number(params.get("hour")) : null);
 
   useEffect(() => {
@@ -83,8 +85,8 @@ export function IntentWhenScreen() {
     };
   }, []);
 
-  const todayDate = today.date;
-  const todayHour = today.hour;
+  const todayDate = today?.date ?? "";
+  const todayHour = today?.hour ?? 0;
   const focus = (preset ? series?.find((item) => item.id === preset) : undefined) ?? series?.[0];
   const focusCovered = preset ? getPoint(preset)?.covered === true : false;
   const source = focus?.hours.filter((item) => item.date === day) ?? [];
@@ -119,7 +121,7 @@ export function IntentWhenScreen() {
           const level = sample ? levelOf(sample) : null;
           return (
             <button key={date} type="button" className={`day ${day === date ? "on" : ""}`} onClick={() => { setDay(date); setHour(null); }}>
-              {weekdayLabel(date, today.date)}
+              {weekdayLabel(date, todayDate)}
               <b>{Number(date.slice(8, 10))}</b>
               {sample && level ? (
                 <>
@@ -150,7 +152,7 @@ export function IntentWhenScreen() {
         <div className="sumline">
           <BandBadge level={levelOf(selected)} />
           <span className="t">
-            {weekdayLabel(day, today.date)}, {selected.hour}h · {Math.round(selected.temperatureC)}° ·{" "}
+            {weekdayLabel(day, todayDate)}, {selected.hour}h · {Math.round(selected.temperatureC)}° ·{" "}
             {selected.rainMmPerHour > 0.2 ? `chuva ${selected.rainMmPerHour.toFixed(1).replace(".", ",")} mm/h` : "sem chuva"}
           </span>
         </div>
@@ -177,7 +179,9 @@ export function IntentWhereScreen() {
   const params = useSearchParams();
   const router = useRouter();
   const session = usePlaySession();
-  const day = params.get("day") ?? saoPauloParts().date;
+  const now = useClientNow();
+  const todayDate = now ? saoPauloParts(now).date : "";
+  const day = params.get("day") || todayDate;
   const hour = Number(params.get("hour") ?? "17");
   const startsAt = slotIso(day, hour);
   const [openId, setOpenId] = useState<string | null>(params.get("point"));
@@ -221,7 +225,7 @@ export function IntentWhereScreen() {
     <FlowFrame>
       <FlowNav title="Vou jogar" subtitle="Passo 2 de 2 · onde?" backHref={`/jogar?day=${day}&hour=${hour}`} />
       <Link className="chip mt-2 inline-flex" href={`/jogar?day=${day}&hour=${hour}`}>
-        {day === saoPauloParts().date ? "Hoje" : day}, {hour}h <Pencil size={16} aria-hidden="true" />
+        {day && day === todayDate ? "Hoje" : day || "…"}, {hour}h <Pencil size={16} aria-hidden="true" />
       </Link>
       <h2 className="s mt-4">Escolha o point</h2>
       {ranked.map((point) => {
@@ -279,7 +283,7 @@ export function IntentWhereScreen() {
         <p className="sumbar">
           <b>{getPoint(openId ?? "")?.name ?? "Escolha um point"}</b>
           {" · "}
-          {day === saoPauloParts().date ? "Hoje" : day}, {hour}h
+          {day && day === todayDate ? "Hoje" : day || "…"}, {hour}h
         </p>
         <button type="button" className="btn p" disabled={!openId} onClick={() => void mark()}>
           <CalendarCheck size={18} aria-hidden="true" />

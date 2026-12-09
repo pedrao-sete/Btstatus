@@ -4,6 +4,7 @@ import { Crown } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { useClientNow } from "@/components/use-client-now";
 import { useGame } from "@/components/game-provider";
 import { Logo } from "@/components/logo";
 import { LevelAvatar, playerXp } from "@/components/social-ui";
@@ -17,7 +18,8 @@ export function RankingScreen() {
   const [scope, setScope] = useState<"amigos" | "santos">("santos");
   const [pointId, setPointId] = useState<string | null>(null);
   const me = game.meId;
-  const label = weekLabel(new Date());
+  const now = useClientNow();
+  const label = now ? weekLabel(now) : { range: "…", closes: "fecha dom, 23h59" };
   const friendIds = useMemo(() => {
     const ids = new Set<string>();
     if (me) ids.add(me);
@@ -31,7 +33,7 @@ export function RankingScreen() {
     return ids;
   }, [game.state.friends, me]);
   const pool = game.state.xp.filter((row) => (scope === "amigos" ? friendIds.has(row.playerId) : true));
-  const rows = rankWeekly(pool, new Date(), pointId ?? undefined);
+  const rows = now ? rankWeekly(pool, now, pointId ?? undefined) : [];
   const top = [rows[1], rows[0], rows[2]];
   const rest = rows.slice(3);
   const mine = rows.find((row) => row.playerId === me);

@@ -4,6 +4,7 @@ import { Lock, Settings, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { useClientNow } from "@/components/use-client-now";
 import { useGame } from "@/components/game-provider";
 import { LevelAvatar, LevelPill, playerXp } from "@/components/social-ui";
 import { Logo } from "@/components/logo";
@@ -13,6 +14,7 @@ import { getPoint } from "@/lib/points";
 
 export function PerfilScreen() {
   const game = useGame();
+  const now = useClientNow();
   const me = game.meId ? profileById(game.state, game.meId) : undefined;
   if (!me || !game.meId) {
     return (
@@ -28,7 +30,9 @@ export function PerfilScreen() {
   }
   const xp = playerXp(game.state, me.id);
   const level = levelForXp(xp);
-  const week = game.state.xp.filter((row) => row.playerId === me.id && inCurrentWeek(row.createdAt, new Date()));
+  const week = now
+    ? game.state.xp.filter((row) => row.playerId === me.id && inCurrentWeek(row.createdAt, now))
+    : [];
   const weekPoints = week.reduce((sum, row) => sum + row.amount, 0);
   const friendIds = new Set(
     game.state.friends
@@ -36,10 +40,12 @@ export function PerfilScreen() {
       .flatMap((row) => [row.fromId, row.toId]),
   );
   friendIds.add(me.id);
-  const friendRank = rankWeekly(
-    game.state.xp.filter((row) => friendIds.has(row.playerId)),
-    new Date(),
-  );
+  const friendRank = now
+    ? rankWeekly(
+        game.state.xp.filter((row) => friendIds.has(row.playerId)),
+        now,
+      )
+    : [];
   const mine = friendRank.find((row) => row.playerId === me.id);
   const counts = new Map<string, number>();
   for (const row of game.state.xp) {

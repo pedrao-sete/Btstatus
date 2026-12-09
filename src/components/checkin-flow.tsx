@@ -10,6 +10,7 @@ import { FlowFrame, FlowNav } from "@/components/flow-nav";
 import { CheckInMap } from "@/components/checkin-map";
 import { usePlaySession } from "@/components/play-session";
 import { useGame } from "@/components/game-provider";
+import { useClientNow } from "@/components/use-client-now";
 import { LevelSheet } from "@/components/social-ui";
 import { devAuthEnabled } from "@/lib/auth-mode";
 import { distanceMeters, formatDistance, offsetNorth, withinCheckInRadius } from "@/lib/geo";
@@ -344,9 +345,10 @@ export function CheckInSuccessScreen() {
   const devSheet =
     devAuthEnabled({ nodeEnv: process.env.NODE_ENV, flag: process.env.NEXT_PUBLIC_DEV_AUTH }) &&
     params.get("celebrar") === "1";
+  const now = useClientNow();
   const place = point.kind === "arena" ? "arena" : "praia";
-  const total =
-    countCheckInsToday(session.checkIns, point.id, new Date().toISOString()) * playConfig.pointsPerCheckIn;
+  const stamp = now?.toISOString() ?? "";
+  const total = stamp ? countCheckInsToday(session.checkIns, point.id, stamp) * playConfig.pointsPerCheckIn : 0;
 
   useEffect(() => {
     if (devSheet) return;
@@ -378,11 +380,13 @@ export function CheckInSuccessScreen() {
       </section>
       <h2 className="s mt-5">Quem tá aqui</h2>
       <p className="lead">
-        {countCheckInsToday(session.checkIns, point.id, new Date().toISOString()) === 0
-          ? "Ninguém fez check-in agora."
-          : countCheckInsToday(session.checkIns, point.id, new Date().toISOString()) === 1
-            ? "1 pessoa fez check-in hoje."
-            : `${countCheckInsToday(session.checkIns, point.id, new Date().toISOString())} pessoas fizeram check-in hoje.`}
+        {!stamp
+          ? "…"
+          : countCheckInsToday(session.checkIns, point.id, stamp) === 0
+            ? "Ninguém fez check-in agora."
+            : countCheckInsToday(session.checkIns, point.id, stamp) === 1
+              ? "1 pessoa fez check-in hoje."
+              : `${countCheckInsToday(session.checkIns, point.id, stamp)} pessoas fizeram check-in hoje.`}
       </p>
       <div className="mt-4 flex flex-col gap-2">
         <Link className="btn p" href={`/placar?point=${point.id}`}>
