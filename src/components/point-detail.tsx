@@ -114,6 +114,9 @@ export function PointDetail({ point }: { point: Point }) {
           <Link className="btn p" href={`/check-in?point=${point.id}`}>
             Fazer check-in
           </Link>
+          <Link className="btn s" href={`/placar?point=${point.id}`}>
+            Registrar partida
+          </Link>
           <Link className="btn s" href={`/jogar?point=${point.id}`}>
             Vou jogar hoje
           </Link>

@@ -44,6 +44,9 @@ export function PointsExplorer() {
         <div className={view === "mapa" ? "border-b-2 border-tinta-900 px-4 pt-4 pb-3" : ""}>
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-h1">Points</h1>
+            <Link href="/amigos" className="chip">
+              Amigos
+            </Link>
             <div className="flex h-12 rounded-[14px] border-[1.5px] border-borda-forte bg-areia-100 p-[3px]" role="group" aria-label="Visualização">
               <ToggleButton active={view === "lista"} onClick={() => { setView("lista"); setSelectedId(null); }} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
               <ToggleButton active={view === "mapa"} onClick={() => setView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />

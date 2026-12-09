@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/verdict-rules.test.ts src/lib/weather.test.ts src/lib/band.test.ts src/lib/geo.test.ts src/lib/presence.test.ts src/lib/auth-mode.test.ts"
+    "test": "tsx --test src/lib/verdict-rules.test.ts src/lib/weather.test.ts src/lib/band.test.ts src/lib/geo.test.ts src/lib/presence.test.ts src/lib/auth-mode.test.ts src/lib/game.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -32,6 +32,13 @@
   --color-nao-700: #9B170F;
   --color-nao-500: #E8472F;
   --color-nao-100: #FDE0DC;
+  --color-coral-700: #A8341A;
+  --color-mar-50: #F4F9FE;
+  --color-nivel-1: #CDBB92;
+  --color-nivel-2: #1EA7B5;
+  --color-nivel-3: #2E7D3C;
+  --color-nivel-4: #FFC21A;
+  --color-nivel-5: #FF6B4A;
   --color-coral-500: #FF6B4A;
   --color-coral-400: #FF8E70;
   --color-coral-300: #FFA58C;
@@ -86,6 +93,9 @@
   --size-hero-clima: 170px;
   --size-hero-point: 160px;
   --size-avatar-card: 36px;
+  --size-avatar-perfil: 128px;
+  --size-borda-nivel: 160px;
+  --size-badge-conquista: 72px;
   --size-pin-mapa-h: 52px;
   --size-icone-ui: 24px;
   --shadow-card: 0 3px 0 #0A1B2D;

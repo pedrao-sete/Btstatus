@@ -9,6 +9,10 @@ import { BandBadge } from "@/components/band-ui";
 import { FlowFrame, FlowNav } from "@/components/flow-nav";
 import { CheckInMap } from "@/components/checkin-map";
 import { usePlaySession } from "@/components/play-session";
+import { useGame } from "@/components/game-provider";
+import { useClientNow } from "@/components/use-client-now";
+import { LevelSheet } from "@/components/social-ui";
+import { devAuthEnabled } from "@/lib/auth-mode";
 import { distanceMeters, formatDistance, offsetNorth, withinCheckInRadius } from "@/lib/geo";
 import { playConfig } from "@/lib/play-config";
 import { getPoint, kindLabel, POINTS, type Point } from "@/lib/points";
@@ -337,12 +341,23 @@ export function CheckInSuccessScreen() {
   const params = useSearchParams();
   const point = getPoint(params.get("point") ?? "") ?? POINTS[0];
   const session = usePlaySession();
+  const game = useGame();
+  const devSheet =
+    devAuthEnabled({ nodeEnv: process.env.NODE_ENV, flag: process.env.NEXT_PUBLIC_DEV_AUTH }) &&
+    params.get("celebrar") === "1";
+  const now = useClientNow();
   const place = point.kind === "arena" ? "arena" : "praia";
-  const total =
-    countCheckInsToday(session.checkIns, point.id, new Date().toISOString()) * playConfig.pointsPerCheckIn;
+  const stamp = now?.toISOString() ?? "";
+  const total = stamp ? countCheckInsToday(session.checkIns, point.id, stamp) * playConfig.pointsPerCheckIn : 0;
+
+  useEffect(() => {
+    if (devSheet) return;
+    game.noteCheckIn({ pointId: point.id, at: new Date().toISOString(), verdict: null });
+  }, [devSheet, game.meId, game.noteCheckIn, point.id]);
 
   return (
     <FlowFrame>
+      <div className="relative">
       <div className="flex h-12 items-center justify-end">
         <span className="pts">
           <MapPin size={18} aria-hidden="true" />
@@ -365,19 +380,49 @@ export function CheckInSuccessScreen() {
       </section>
       <h2 className="s mt-5">Quem tá aqui</h2>
       <p className="lead">
-        {countCheckInsToday(session.checkIns, point.id, new Date().toISOString()) === 0
-          ? "Ninguém fez check-in agora."
-          : countCheckInsToday(session.checkIns, point.id, new Date().toISOString()) === 1
-            ? "1 pessoa fez check-in hoje."
-            : `${countCheckInsToday(session.checkIns, point.id, new Date().toISOString())} pessoas fizeram check-in hoje.`}
+        {!stamp
+          ? "…"
+          : countCheckInsToday(session.checkIns, point.id, stamp) === 0
+            ? "Ninguém fez check-in agora."
+            : countCheckInsToday(session.checkIns, point.id, stamp) === 1
+              ? "1 pessoa fez check-in hoje."
+              : `${countCheckInsToday(session.checkIns, point.id, stamp)} pessoas fizeram check-in hoje.`}
       </p>
       <div className="mt-4 flex flex-col gap-2">
-        <Link className="btn p" href={`/points/${point.id}`}>
+        <Link className="btn p" href={`/placar?point=${point.id}`}>
+          Registrar partida
+        </Link>
+        <Link className="btn s" href={`/points/${point.id}`}>
           Ver o point
         </Link>
         <Link className="btn s" href="/">
           Voltar pro início
         </Link>
+      </div>
+      {devSheet ? (
+        <>
+          <div className="dim" style={{ position: "fixed" }} />
+          <section className="bsheet" style={{ position: "fixed" }} role="dialog" aria-label="Subiu de nível">
+            <div className="grab" />
+            <p className="lvp mx-auto">
+              <MapPin size={16} aria-hidden="true" /> Nível 4 · Sol
+            </p>
+            <h2 className="big mt-3">Subiu de nível!</h2>
+            <p className="lead">Você passou de 800 XP e ganhou a borda Sol.</p>
+            <div className="card mt-3 p-3 text-left">
+              <p className="text-micro text-tinta-600">CONQUISTA NOVA</p>
+              <p className="text-h3">Primeiro check-in</p>
+              <p className="text-caption text-tinta-700">Fazer o primeiro check-in</p>
+              <p className="text-body-strong">+20</p>
+            </div>
+            <Link className="btn p mt-4" href="/perfil">
+              Bora!
+            </Link>
+          </section>
+        </>
+      ) : (
+        <LevelSheet />
+      )}
       </div>
     </FlowFrame>
   );
