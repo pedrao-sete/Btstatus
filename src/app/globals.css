@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/lowpoly.css";
 @import "../styles/entrega2.css";
+@import "../styles/entrega3.css";
 
 @theme inline {
   --font-sans: var(--font-lexend), "Lexend", system-ui, sans-serif;
@@ -37,6 +38,13 @@
   --color-nao-700: #9b170f;
   --color-nao-500: #e8472f;
   --color-nao-100: #fde0dc;
+  --color-coral-700: #a8341a;
+  --color-mar-50: #f4f9fe;
+  --color-nivel-1: #cdbb92;
+  --color-nivel-2: #1ea7b5;
+  --color-nivel-3: #2e7d3c;
+  --color-nivel-4: #ffc21a;
+  --color-nivel-5: #ff6b4a;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;

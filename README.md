@@ -65,6 +65,14 @@ MapLibre GL with `src/styles/map-style.json` and OpenFreeMap vector tiles. No AP
 
 Point do Italiano is still open. The app keeps the shoreline in front of Av. Conselheiro Nébias (between canals 3 and 4). `mapa/pins-geo.json` places it between canals 4 and 5. There is a TODO on that coordinate in `src/lib/points.ts`. Do not swap it until the owner decides.
 
+## Entrega 3 — amigos e gamificação
+
+Migration, run by hand in the Supabase SQL editor (the whole file, safe to run again): `supabase/migrations/20261217000000_social.sql`. It creates profiles, friendships, matches, the XP ledger, and achievements. The browser cannot insert XP. Check-in points are granted by a trigger; a confirmed score is granted by `confirm_match`.
+
+Provisional numbers (check-in +10, score +5, win +3, intent kept +5, achievement +20, levels 0/150/400/800/1500, one confirmation, 48 hours, super tie-break on, scores with non-friends off) live in `src/lib/play-config.ts` and are repeated in that SQL file. Química is `round(100*(vitórias+2)/(jogos+4))` from confirmed scores only, hidden until 3 games, and always labeled with the game count. Self-assessment never enters points, ranking, or química. XP only adds. The weekly ranking resets Monday 00:00 America/Sao_Paulo.
+
+Demo friends exist only when `next dev` is running with `NEXT_PUBLIC_DEV_AUTH=1`. Production ignores that flag and does not seed users.
+
 ## Login, check-in, and intent
 
 Weather cutoffs are unchanged. Login, check-in, and “vou jogar” are new routes and do not rewrite the verdict.
