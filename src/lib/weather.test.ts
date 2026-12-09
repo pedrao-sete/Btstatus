@@ -89,7 +89,12 @@ describe("renderForecast", () => {
 
 describe("seed points", () => {
   it("keeps every point uncovered, as the owner confirmed", () => {
-    assert.equal(POINTS.length, 4);
+    assert.equal(POINTS.length, 5);
     assert.ok(POINTS.every((point) => point.covered === false));
+    const arenaBts = POINTS.find((point) => point.id === "arena-bts");
+    assert.equal(arenaBts?.kind, "arena");
+    assert.equal(arenaBts?.covered, false);
+    assert.equal(arenaBts?.latitude, -23.9774575);
+    assert.equal(arenaBts?.longitude, -46.3093253);
   });
 });
