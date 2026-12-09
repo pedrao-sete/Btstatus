@@ -69,7 +69,7 @@ function rainHead(periods: DayPeriod[]): string {
 
 /**
  * Rain copy from the day's hourly mm, e.g. "Chuva à tarde. Praia só até 12h."
- * The hour and the period come from those hours. No covered-arena sentence.
+ * The hour and the period come from those hours.
  * Returns null when the day has no rainy play hour.
  */
 export function rainSummary(hours: HourPoint[], date: string): string | null {
@@ -88,6 +88,12 @@ export function rainSummary(hours: HourPoint[], date: string): string | null {
   );
   if (!dryBefore) return head;
   return `${head} Praia só até ${firstRain.hour}h.`;
+}
+
+/** Covered courts stay playable in the rain, so the line never uses the beach cutoff. */
+export function coveredRainSummary(hours: HourPoint[], date: string, coveredCourts: number): string | null {
+  if (!rainSummary(hours, date)) return null;
+  return `Chuva hoje, mas as ${coveredCourts} quadras cobertas rolam.`;
 }
 
 export type RenderedHour = {
@@ -165,6 +171,8 @@ function bestWindow(hours: Array<{ hour: number; level: VerdictLevel }>): {
 export function renderForecast(input: {
   id: string;
   covered: boolean;
+  /** Covered courts at this point. Used only in the rain line. */
+  coveredCourts?: number;
   /** Local timestamp, America/Sao_Paulo, from Open-Meteo. */
   now: string;
   hours: HourPoint[];
@@ -191,7 +199,12 @@ export function renderForecast(input: {
     })),
   );
   const windowLabel = window ? `${window.startHour}h às ${window.endHour}h` : null;
-  const rainLine = input.covered ? null : rainSummary(input.hours, now.date);
+  const rainLine =
+    input.covered && input.coveredCourts != null
+      ? coveredRainSummary(input.hours, now.date, input.coveredCourts)
+      : input.covered
+        ? null
+        : rainSummary(input.hours, now.date);
   const factorLine = summarize(result, sample);
   const summary = rainLine ?? (windowLabel ? `${factorLine} Melhor janela: ${windowLabel}.` : factorLine);
 

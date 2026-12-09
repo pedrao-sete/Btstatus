@@ -72,29 +72,49 @@ describe("renderForecast", () => {
     assert.equal(forecast.verdict.summary, "Chuva de manhã.");
   });
 
-  it("drops rain and cloud for a covered court without saying the court saves the day", () => {
+  it("does not let heavy rain downgrade a covered court or use the beach cutoff", () => {
     const forecast = renderForecast({
-      id: "arena",
+      id: "arena-bts",
       covered: true,
+      coveredCourts: 3,
       now: "2026-12-05T14:20",
-      hours: day([{ hour: 14, ...pleasant, rainMmPerHour: 3, cloudCoverPercent: 100 }]),
+      hours: day([
+        { hour: 12, ...pleasant, rainMmPerHour: 0 },
+        { hour: 14, ...pleasant, rainMmPerHour: 3 },
+        { hour: 16, ...pleasant, rainMmPerHour: 2 },
+      ]),
     });
 
     assert.equal(forecast.verdict.level, "otimo");
     assert.equal(forecast.verdict.label, "ótimo pra play");
-    assert.equal(forecast.verdict.summary, "Nesta hora o tempo está ótimo.");
-    assert.doesNotMatch(forecast.verdict.summary, /cobert/i);
+    assert.equal(forecast.verdict.summary, "Chuva hoje, mas as 3 quadras cobertas rolam.");
+    assert.doesNotMatch(forecast.verdict.summary, /praia só até/i);
+
+    const cloudy = renderForecast({
+      id: "arena-bts",
+      covered: true,
+      coveredCourts: 3,
+      now: "2026-12-05T14:20",
+      hours: day([{ hour: 14, ...pleasant, rainMmPerHour: 3, cloudCoverPercent: 100 }]),
+    });
+    assert.equal(cloudy.verdict.level, "bom");
+    assert.equal(cloudy.verdict.summary, "Chuva hoje, mas as 3 quadras cobertas rolam.");
   });
 });
 
 describe("seed points", () => {
-  it("keeps every point uncovered, as the owner confirmed", () => {
+  it("covers only Arena BTS and leaves the other points open", () => {
     assert.equal(POINTS.length, 5);
-    assert.ok(POINTS.every((point) => point.covered === false));
     const arenaBts = POINTS.find((point) => point.id === "arena-bts");
     assert.equal(arenaBts?.kind, "arena");
-    assert.equal(arenaBts?.covered, false);
+    assert.equal(arenaBts?.covered, true);
+    assert.deepEqual(arenaBts?.courts, { total: 5, covered: 3 });
     assert.equal(arenaBts?.latitude, -23.9774575);
     assert.equal(arenaBts?.longitude, -46.3093253);
+    assert.ok(
+      POINTS.filter((point) => point.id !== "arena-bts").every(
+        (point) => point.covered === false && point.courts === undefined,
+      ),
+    );
   });
 });

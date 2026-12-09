@@ -85,7 +85,9 @@ export function IntentWhenScreen() {
 
   const todayDate = today.date;
   const todayHour = today.hour;
-  const source = series?.[0]?.hours.filter((item) => item.date === day) ?? [];
+  const focus = (preset ? series?.find((item) => item.id === preset) : undefined) ?? series?.[0];
+  const focusCovered = preset ? getPoint(preset)?.covered === true : false;
+  const source = focus?.hours.filter((item) => item.date === day) ?? [];
   const hours = source.filter(
     (item) => (day === todayDate ? item.hour >= todayHour : item.hour >= 7) && item.hour <= 20,
   );
@@ -93,12 +95,15 @@ export function IntentWhenScreen() {
   const selected = hours.find((item) => item.hour === hour) ?? null;
 
   function levelOf(item: HourPoint): VerdictLevel {
-    return verdictForSample({
-      windKmh: item.windKmh,
-      rainMmPerHour: item.rainMmPerHour,
-      temperatureC: item.temperatureC,
-      cloudCoverPercent: item.cloudCoverPercent,
-    }).level;
+    return verdictForSample(
+      {
+        windKmh: item.windKmh,
+        rainMmPerHour: item.rainMmPerHour,
+        temperatureC: item.temperatureC,
+        cloudCoverPercent: item.cloudCoverPercent,
+      },
+      { covered: focusCovered },
+    ).level;
   }
 
   return (
@@ -110,7 +115,7 @@ export function IntentWhenScreen() {
       <h2 className="s mt-4">Dia</h2>
       <div className="days">
         {days.map((date) => {
-          const sample = series?.[0]?.hours.find((item) => item.date === date && item.hour === 15) ?? series?.[0]?.hours.find((item) => item.date === date);
+          const sample = focus?.hours.find((item) => item.date === date && item.hour === 15) ?? focus?.hours.find((item) => item.date === date);
           const level = sample ? levelOf(sample) : null;
           return (
             <button key={date} type="button" className={`day ${day === date ? "on" : ""}`} onClick={() => { setDay(date); setHour(null); }}>
@@ -223,12 +228,15 @@ export function IntentWhereScreen() {
         const count = countIntentsAt(session.intents, point.id, startsAt);
         const sample = series?.find((item) => item.id === point.id)?.hours.find((item) => item.date === day && item.hour === hour);
         const level = sample
-          ? verdictForSample({
-              windKmh: sample.windKmh,
-              rainMmPerHour: sample.rainMmPerHour,
-              temperatureC: sample.temperatureC,
-              cloudCoverPercent: sample.cloudCoverPercent,
-            }).level
+          ? verdictForSample(
+              {
+                windKmh: sample.windKmh,
+                rainMmPerHour: sample.rainMmPerHour,
+                temperatureC: sample.temperatureC,
+                cloudCoverPercent: sample.cloudCoverPercent,
+              },
+              { covered: point.covered },
+            ).level
           : null;
         const open = openId === point.id;
         return (

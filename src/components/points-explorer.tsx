@@ -8,7 +8,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { BandBadge } from "@/components/band-ui";
 import { WeatherError } from "@/components/weather-error";
-import { kindLabel, POINTS, type Point, type PointKind } from "@/lib/points";
+import { courtsLabel, kindLabel, POINTS, type Point, type PointKind } from "@/lib/points";
 import { useWeather } from "@/lib/use-weather";
 import { formatMm, type RenderedForecast } from "@/lib/weather";
 
@@ -105,6 +105,9 @@ export function PointsExplorer() {
                           <p className="text-caption text-tinta-600">
                             {kindLabel(point.kind)} · {point.neighborhood}
                           </p>
+                          {point.courts ? (
+                            <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p>
+                          ) : null}
                           {forecast ? (
                             <>
                               <div className="mt-2">
@@ -151,6 +154,7 @@ function PointSheet({
         <div>
           <h2 className="text-h2">{point.name}</h2>
           <p className="text-caption text-tinta-600">{point.address}</p>
+          {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         </div>
         <p className="text-[32px] leading-9 font-bold tracking-[-0.02em]">
           {forecast ? `${forecast.temperatureC}°` : "—"}

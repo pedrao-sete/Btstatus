@@ -30,7 +30,7 @@ npm start
 
 The brief also described Point do Italiano as between Canal 4 and Canal 5. On OSM the numbered canal mouths put the Nébias shoreline between Canal 3 (-46.329544) and Canal 4 (-46.322551), about 170 m west of the Canal 4 mouth, not between Canal 4 and Canal 5. The pin uses the avenue landmark, which is unambiguous on the map and matches how the spot is usually named (Conselheiro Nébias, Boqueirão). It is not a midpoint invented between Canal 4 and Canal 5.
 
-Every point has `covered: false`. The owner confirmed that none of them is covered. The rules still skip rain and cloud cover when `covered` is true, so a roof can be flipped on later without changing the formula.
+Arena BTS is the only `covered: true` point. Its verdict ignores rain and still uses the wind, temperature, and cloud cutoffs. It has 5 courts, 3 covered, so a rainy day says the covered courts still play instead of "Praia só até". The other points stay uncovered.
 
 ## Weather
 

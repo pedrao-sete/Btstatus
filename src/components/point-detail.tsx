@@ -7,7 +7,7 @@ import { BandBadge, BandMeter } from "@/components/band-ui";
 import { HourlyStrip } from "@/components/hourly-strip";
 import { WeatherError } from "@/components/weather-error";
 import { sceneSrc } from "@/lib/band";
-import { kindLabel, type Point } from "@/lib/points";
+import { courtsLabel, kindLabel, type Point } from "@/lib/points";
 import { updatedLabel, useWeather } from "@/lib/use-weather";
 import { formatMm } from "@/lib/weather";
 
@@ -42,6 +42,7 @@ export function PointDetail({ point }: { point: Point }) {
           <p className="text-small text-tinta-600">
             {kindLabel(point.kind)} de beach tennis · {point.neighborhood}
           </p>
+          {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         </header>
 
         <div className="mt-4 flex flex-col gap-3">

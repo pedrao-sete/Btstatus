@@ -79,6 +79,7 @@ async function loadForecast(days: 2 | 5): Promise<ForecastPayload> {
     renderForecast({
       id: point.id,
       covered: point.covered,
+      coveredCourts: point.courts?.covered,
       now: places[index].current.time,
       hours: hoursByPoint[index],
     }),
