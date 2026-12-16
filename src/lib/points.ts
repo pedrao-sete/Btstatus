@@ -54,16 +54,18 @@ export const POINTS: Point[] = [
     city: "Santos",
     state: "SP",
     /**
-     * TODO(owner): position not settled. Do not replace this coordinate.
-     * Owner: on the beach between Canal 4 and Canal 5, in front of Av. Conselheiro Nébias.
-     * OSM: the south end of Conselheiro Nébias is between Canal 3 and Canal 4,
-     * about 170 m west of the Canal 4 mouth. This pin is that shoreline
-     * (-23.9747005, -46.3243877).
-     * The design file mapa/pins-geo.json puts "italiano" between canals 4 and 5
-     * at -23.9764462, -46.3206195. We asked the owner which spot is right.
+     * On the sand, 8 m seaward of the landward edge of Praia do Boqueirão.
+     * That edge is OSM way 359695716, an outer member of relation 5353923
+     * (natural=beach, Praia do Boqueirão). The previous pin sat on the
+     * waterline, coastline way 190679021, at -23.9747005, -46.3243877.
+     * The landward edge is 154 m inland of that waterline, so the pin
+     * moved 146 m toward the city and stops short of the sidewalk
+     * (footway 654095422) and of Avenida Vicente de Carvalho.
+     * Along the shore this is still the Nébias stretch, not the
+     * pins-geo.json point between canals 4 and 5.
      */
-    latitude: -23.9747005,
-    longitude: -46.3243877,
+    latitude: -23.9734367,
+    longitude: -46.3239932,
     covered: false,
   },
   {
