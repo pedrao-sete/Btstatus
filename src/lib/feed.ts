@@ -7,6 +7,7 @@ export type FeedPerson = {
   apelido: string;
   name: string;
   doll: DollId;
+  at?: string;
 };
 
 export type PointCheckInGroup = {
@@ -58,15 +59,11 @@ export function groupTodayCheckIns(
 ): PointCheckInGroup[] {
   const today = saoPauloDay(now.toISOString());
   return POINTS.map((point) => {
-    const rows = checkIns.filter((row) => row.pointId === point.id && saoPauloDay(row.createdAt) === today);
-    const seen = new Set<string>();
-    const people: FeedPerson[] = [];
-    for (const row of rows) {
-      if (seen.has(row.playerId)) continue;
-      seen.add(row.playerId);
-      people.push(personOf(profiles, row.playerId));
-    }
-    return { pointId: point.id, pointName: point.name, count: people.length, people };
+    const rows = checkIns
+      .filter((row) => row.pointId === point.id && saoPauloDay(row.createdAt) === today)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const people: FeedPerson[] = rows.map((row) => ({ ...personOf(profiles, row.playerId), at: row.createdAt, id: row.id }));
+    return { pointId: point.id, pointName: point.name, count: rows.length, people };
   }).filter((group) => group.count > 0);
 }
 

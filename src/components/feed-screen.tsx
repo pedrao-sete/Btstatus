@@ -10,6 +10,7 @@ import { usePlaySession } from "@/components/play-session";
 import { WeatherError } from "@/components/weather-error";
 import { BAND_LABEL } from "@/lib/band";
 import { groupRecentPlays, groupTodayCheckIns, type PointCheckInGroup } from "@/lib/feed";
+import { chooseFeedData, FEED_DEMO_LABEL } from "@/lib/feed-demo";
 import { loadPublicFeed, type PublicFeedData } from "@/lib/public-feed";
 import { browserSupabase } from "@/lib/supabase-browser";
 import { useWeather } from "@/lib/use-weather";
@@ -87,8 +88,9 @@ export function FeedScreen() {
     };
   }, [game.state.matches, game.state.profiles, session.checkIns, session.mode, session.ready]);
 
-  const groups = feed && now ? groupTodayCheckIns(feed.checkIns, feed.profiles, now) : [];
-  const plays = feed && now ? groupRecentPlays(feed.matches, feed.profiles, now) : [];
+  const chosen = feed && now ? chooseFeedData(feed, now) : null;
+  const groups = chosen && now ? groupTodayCheckIns(chosen.checkIns, chosen.profiles, now) : [];
+  const plays = chosen && now ? groupRecentPlays(chosen.matches, chosen.profiles, now) : [];
   const checkInHref = session.session ? "/check-in" : "/entrar?next=/check-in";
 
   return (
@@ -108,7 +110,7 @@ export function FeedScreen() {
         <h1 className="text-h1 mt-5">Feed</h1>
         <p className="lead">Check-ins de hoje e plays recentes da comunidade.</p>
 
-        {feedError ? (
+        {feedError && !chosen?.demo ? (
           <section className="card mt-3 p-4">
             <p className="text-body">{feedError}</p>
             <Link className="btn p mt-3" href={checkInHref}>
@@ -116,10 +118,15 @@ export function FeedScreen() {
             </Link>
           </section>
         ) : null}
+        {chosen?.demo ? (
+          <p className="mt-3 inline-flex rounded-full border-2 border-tinta-900 bg-sol-400 px-3 py-1 text-caption font-bold">
+            {FEED_DEMO_LABEL}
+          </p>
+        ) : null}
         {!feed ? <p className="mt-4 text-small text-tinta-600">Carregando a movimentação…</p> : null}
 
         <h2 className="s mt-5">Check-ins de hoje</h2>
-        {feed && !feedError && groups.length === 0 ? (
+        {chosen && !chosen.demo && !feedError && groups.length === 0 ? (
           <section className="card mt-2 p-4">
             <p className="text-body">Ainda ninguém deu check-in hoje. Seja o primeiro a abrir o dia.</p>
             <Link className="btn p mt-3" href={checkInHref}>
@@ -140,7 +147,7 @@ export function FeedScreen() {
         </ul>
 
         <h2 className="s mt-5">Plays recentes</h2>
-        {feed && !feedError && plays.length === 0 ? (
+        {chosen && !chosen.demo && !feedError && plays.length === 0 ? (
           <p className="mt-2 text-small text-tinta-700">Ainda não há play confirmado pra mostrar.</p>
         ) : null}
         <ul className="mt-2 flex flex-col gap-3">
@@ -151,6 +158,10 @@ export function FeedScreen() {
             </li>
           ))}
         </ul>
+
+        <Link className="btn p mt-5" href={checkInHref}>
+          Fazer check-in
+        </Link>
       </div>
     </AppShell>
   );
@@ -182,6 +193,15 @@ function DayChip({ weather }: { weather: ReturnType<typeof useWeather> }) {
   );
 }
 
+function hourLabel(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
+}
+
 function PointCheckInCard({
   group,
   open,
@@ -191,20 +211,21 @@ function PointCheckInCard({
   open: boolean;
   onToggle: () => void;
 }) {
-  const peopleWord = group.count === 1 ? "1 pessoa já deu check-in" : `${group.count} pessoas já deram check-in`;
+  const peopleWord = group.count === 1 ? "1 check-in" : `${group.count} check-ins`;
   return (
     <div className="card p-3.5">
       <button type="button" className="w-full text-left" onClick={onToggle} aria-expanded={open}>
         <p className="text-body">
-          {peopleWord} no {group.pointName}.
+          {peopleWord} hoje no {group.pointName}.
         </p>
         <p className="mt-1 text-caption text-tinta-600">{open ? "Ocultar quem foi" : "Ver quem fez check-in"}</p>
       </button>
       {open ? (
         <ul className="mt-2">
           {group.people.map((person) => (
-            <li key={person.id} className="text-small text-tinta-900">
-              @{person.apelido}
+            <li key={person.id} className="flex justify-between gap-3 text-small text-tinta-900">
+              <span>{person.name}</span>
+              <span className="text-tinta-600">{person.at ? hourLabel(person.at) : ""}</span>
             </li>
           ))}
         </ul>
