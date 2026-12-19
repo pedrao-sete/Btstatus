@@ -9,8 +9,8 @@ if (typeof window !== "undefined") {
 }
 import { useEffect, useRef, useState } from "react";
 import { BandMark } from "@/components/band-ui";
-import { bandClass } from "@/lib/band";
 import { CANAL_MOUTHS, type Point } from "@/lib/points";
+import { spreadPins } from "@/lib/pin-spread";
 import style from "@/styles/map-style.json";
 import type { RenderedForecast } from "@/lib/weather";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -28,8 +28,6 @@ type Overlay =
     }
   | { kind: "cluster"; id: string; x: number; y: number; count: number; label: string; ids: string[] }
   | { kind: "canal"; id: string; x: number; y: number };
-
-const CLUSTER_PX = 56;
 
 export function PointsMap({
   points,
@@ -70,54 +68,41 @@ export function PointsMap({
     });
     mapRef.current = map;
 
+    const fitAll = () => {
+      const bounds = new maplibregl.LngLatBounds();
+      for (const point of pointsRef.current) bounds.extend([point.longitude, point.latitude]);
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 72, right: 56, bottom: 56, left: 72 }, maxZoom: 13.1, duration: 0 });
+    };
+
     const paint = () => {
       if (!map.isStyleLoaded()) return;
       const currentPoints = pointsRef.current;
       const currentForecasts = forecastsRef.current;
-      const projected = currentPoints.map((point) => {
-        const xy = map.project([point.longitude, point.latitude]);
-        return { point, x: xy.x, y: xy.y };
-      });
+      const projected = spreadPins(
+        currentPoints.map((point) => {
+          const xy = map.project([point.longitude, point.latitude]);
+          return { id: point.id, point, x: xy.x, y: xy.y };
+        }),
+        64,
+      );
+      const width = map.getContainer().clientWidth;
+      const height = map.getContainer().clientHeight;
       const next: Overlay[] = [];
-      const used = new Set<string>();
 
       for (const item of projected) {
-        if (used.has(item.point.id)) continue;
-        const group = [item];
-        used.add(item.point.id);
-        for (const other of projected) {
-          if (used.has(other.point.id)) continue;
-          if (Math.hypot(item.x - other.x, item.y - other.y) < CLUSTER_PX) {
-            group.push(other);
-            used.add(other.point.id);
-          }
-        }
-        if (group.length > 1) {
-          const x = group.reduce((sum, entry) => sum + entry.x, 0) / group.length;
-          const y = group.reduce((sum, entry) => sum + entry.y, 0) / group.length;
-          const arenas = group.filter((entry) => entry.point.kind === "arena").length;
-          next.push({
-            kind: "cluster",
-            id: group.map((entry) => entry.point.id).join("+"),
-            x,
-            y,
-            count: group.length,
-            label: arenas === group.length ? `${group.length} arenas` : `${group.length} points`,
-            ids: group.map((entry) => entry.point.id),
-          });
-        } else {
-          const forecast = currentForecasts?.get(item.point.id);
-          next.push({
-            kind: "pin",
-            id: item.point.id,
-            x: item.x,
-            y: item.y,
-            name: item.point.name,
-            kicker: item.point.kind === "beach" ? "praia" : "arena",
-            temperatureC: forecast?.temperatureC ?? null,
-            level: forecast?.verdict.level ?? null,
-          });
-        }
+        item.x = Math.min(width - 40, Math.max(44, item.x));
+        item.y = Math.min(height - 28, Math.max(56, item.y));
+        const forecast = currentForecasts?.get(item.point.id);
+        next.push({
+          kind: "pin",
+          id: item.point.id,
+          x: item.x,
+          y: item.y,
+          name: item.point.name,
+          kicker: item.point.kind === "beach" ? "praia" : "arena",
+          temperatureC: forecast?.temperatureC ?? null,
+          level: forecast?.verdict.level ?? null,
+        });
       }
 
       if (map.getZoom() < 13.2) {
@@ -134,7 +119,10 @@ export function PointsMap({
       setZoom(map.getZoom());
     };
 
-    map.on("load", paint);
+    map.on("load", () => {
+      fitAll();
+      paint();
+    });
     map.on("move", paint);
     return () => {
       map.remove();
@@ -176,18 +164,19 @@ export function PointsMap({
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
       <div className="pointer-events-none absolute inset-0">
+        {overlays
+          .filter((overlay) => overlay.kind === "canal")
+          .map((overlay) => (
+            <span
+              key={overlay.id}
+              className="canal-chip pointer-events-none absolute z-0"
+              style={{ left: overlay.x - 17, top: overlay.y + 10 }}
+            >
+              {overlay.id}
+            </span>
+          ))}
         {overlays.map((overlay) => {
-          if (overlay.kind === "canal") {
-            return (
-              <span
-                key={overlay.id}
-                className="canal-chip pointer-events-none absolute"
-                style={{ left: overlay.x - 17, top: overlay.y - 28 }}
-              >
-                {overlay.id}
-              </span>
-            );
-          }
+          if (overlay.kind === "canal") return null;
           if (overlay.kind === "cluster") {
             return (
               <button
@@ -205,32 +194,27 @@ export function PointsMap({
               </button>
             );
           }
-          const tone = overlay.level ? bandClass(overlay.level) : "bom";
           return (
             <button
               key={overlay.id}
               type="button"
-              className="pointer-events-auto absolute"
-              style={{ left: overlay.x - 24, top: overlay.y - 78 }}
+              className="pointer-events-auto absolute z-10"
+              style={{ left: overlay.x - 28, top: overlay.y - 52 }}
               onClick={() => onSelect(overlay.id)}
               aria-pressed={selectedId === overlay.id}
               aria-label={overlay.name}
             >
-              <span className={`pin-card ${selectedId === overlay.id ? "sel" : ""}`}>
-                <span className={`pc ${tone}`}>
-                  {overlay.level ? <BandMark level={overlay.level} size={16} /> : null}
-                </span>
-                <span>
-                  <b className="block text-[15px] leading-[18px] font-bold">
-                    {overlay.temperatureC === null ? "—" : `${overlay.temperatureC}°`}
-                  </b>
-                  <i className="block text-[13px] leading-4 font-semibold text-tinta-700 not-italic">
-                    {overlay.kicker}
-                  </i>
+              <span
+                className={`flex h-12 w-14 flex-col items-center justify-center rounded-2xl border-2 border-tinta-900 bg-branco text-[15px] leading-4 font-bold ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`}
+                style={{ boxShadow: "var(--shadow-pin)" }}
+              >
+                <span className="flex items-center gap-0.5">
+                  {overlay.level ? <BandMark level={overlay.level} size={14} /> : null}
+                  {overlay.temperatureC === null ? "—" : `${overlay.temperatureC}°`}
                 </span>
               </span>
-              <span className="mx-auto mt-0.5 block h-[22px] w-1 rounded-b-sm bg-tinta-900" />
-              <span className="mx-auto block size-3.5 rounded-full border-[2.5px] border-tinta-900 bg-sol-400" />
+              <span className="mx-auto mt-0.5 block h-2 w-1 rounded-b-sm bg-tinta-900" />
+              <span className="mx-auto block size-3 rounded-full border-[2.5px] border-tinta-900 bg-sol-400" />
             </button>
           );
         })}

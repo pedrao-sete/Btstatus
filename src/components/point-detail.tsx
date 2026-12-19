@@ -3,7 +3,7 @@
 import { ArrowLeft, Cloud, Droplets, Wind } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BandBadge, BandMeter } from "@/components/band-ui";
+import { BandBadge } from "@/components/band-ui";
 import { HourlyStrip } from "@/components/hourly-strip";
 import { WeatherError } from "@/components/weather-error";
 import { sceneSrc } from "@/lib/band";
@@ -58,9 +58,6 @@ export function PointDetail({ point }: { point: Point }) {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <BandBadge level={forecast.verdict.level} />
-                    <p className="mt-2 flex items-center gap-2 text-caption text-tinta-700">
-                      <BandMeter level={forecast.verdict.level} />
-                    </p>
                   </div>
                   <p className="text-temp">{forecast.temperatureC}°</p>
                 </div>
@@ -113,6 +110,9 @@ export function PointDetail({ point }: { point: Point }) {
 
           <Link className="btn p" href={`/check-in?point=${point.id}`}>
             Fazer check-in
+          </Link>
+          <Link className="btn s" href={`/placar?point=${point.id}`}>
+            Registrar partida
           </Link>
           <Link className="btn s" href={`/jogar?point=${point.id}`}>
             Vou jogar hoje

@@ -34,7 +34,13 @@ type PlayContextValue = {
   completeLocalLink: (token: string) => "ok" | "expired" | "other-device";
   signInWithGoogleCredential: (credential: string) => Promise<void>;
   signOut: () => Promise<void>;
-  addCheckIn: (input: { pointId: string; latitude: number; longitude: number }) => Promise<void>;
+  addCheckIn: (input: {
+    pointId: string;
+    latitude: number;
+    longitude: number;
+    verdict?: "otimo" | "bom" | "arriscado" | "nao_recomendado" | null;
+    region?: string;
+  }) => Promise<void>;
   addIntent: (input: { pointId: string; startsAt: string; notify: boolean }) => Promise<string>;
   setIntentNotify: (id: string, notify: boolean) => Promise<void>;
   removeIntent: (id: string) => Promise<void>;
@@ -187,13 +193,35 @@ export function PlaySessionProvider({ children }: { children: ReactNode }) {
       }
       const supabase = browserSupabase();
       if (!supabase) throw new Error("unconfigured");
-      const { error: insertError } = await supabase.from("check_ins").insert({
+      const payload = {
         user_id: session.id,
         point_id: input.pointId,
         latitude: input.latitude,
         longitude: input.longitude,
-      });
-      if (insertError) throw insertError;
+        verdict: input.verdict ?? null,
+        region: input.region ?? null,
+      };
+      const first = await supabase.from("check_ins").insert(payload);
+      if (first.error) {
+        const retry = await supabase.from("check_ins").insert({
+          user_id: session.id,
+          point_id: input.pointId,
+          latitude: input.latitude,
+          longitude: input.longitude,
+        });
+        if (retry.error) throw retry.error;
+      }
+      const checks = await supabase.from("check_ins").select("id,user_id,point_id,created_at");
+      if (!checks.error) {
+        setCheckIns(
+          (checks.data ?? []).map((row) => ({
+            id: row.id,
+            pointId: row.point_id,
+            playerId: row.user_id,
+            createdAt: row.created_at,
+          })),
+        );
+      }
     },
     addIntent: async (input) => {
       if (!session) throw new Error("auth");

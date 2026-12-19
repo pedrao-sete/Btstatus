@@ -129,12 +129,15 @@
 .hero .s { font-size: 17px; line-height: 24px; margin-top: 8px; }
 .hero .stats {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin-top: 14px;
   border-top: 1.5px solid rgba(10, 27, 45, 0.35);
   padding-top: 12px;
 }
-.hero .stats div { flex: 1; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--color-tinta-700); }
+.hero .stats div { flex: 1 1 96px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--color-tinta-700); }
 .hero .stats b {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 6px;
