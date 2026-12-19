@@ -71,7 +71,7 @@ export function PointsMap({
     const fitAll = () => {
       const bounds = new maplibregl.LngLatBounds();
       for (const point of pointsRef.current) bounds.extend([point.longitude, point.latitude]);
-      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 64, right: 48, bottom: 48, left: 40 }, maxZoom: 13.4, duration: 0 });
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 72, right: 56, bottom: 56, left: 72 }, maxZoom: 13.1, duration: 0 });
     };
 
     const paint = () => {
@@ -90,8 +90,8 @@ export function PointsMap({
       const next: Overlay[] = [];
 
       for (const item of projected) {
-        item.x = Math.min(width - 36, Math.max(36, item.x));
-        item.y = Math.min(height - 36, Math.max(52, item.y));
+        item.x = Math.min(width - 40, Math.max(44, item.x));
+        item.y = Math.min(height - 28, Math.max(56, item.y));
         const forecast = currentForecasts?.get(item.point.id);
         next.push({
           kind: "pin",
@@ -164,18 +164,19 @@ export function PointsMap({
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
       <div className="pointer-events-none absolute inset-0">
+        {overlays
+          .filter((overlay) => overlay.kind === "canal")
+          .map((overlay) => (
+            <span
+              key={overlay.id}
+              className="canal-chip pointer-events-none absolute z-0"
+              style={{ left: overlay.x - 17, top: overlay.y + 10 }}
+            >
+              {overlay.id}
+            </span>
+          ))}
         {overlays.map((overlay) => {
-          if (overlay.kind === "canal") {
-            return (
-              <span
-                key={overlay.id}
-                className="canal-chip pointer-events-none absolute"
-                style={{ left: overlay.x - 17, top: overlay.y - 28 }}
-              >
-                {overlay.id}
-              </span>
-            );
-          }
+          if (overlay.kind === "canal") return null;
           if (overlay.kind === "cluster") {
             return (
               <button
@@ -197,7 +198,7 @@ export function PointsMap({
             <button
               key={overlay.id}
               type="button"
-              className="pointer-events-auto absolute"
+              className="pointer-events-auto absolute z-10"
               style={{ left: overlay.x - 28, top: overlay.y - 52 }}
               onClick={() => onSelect(overlay.id)}
               aria-pressed={selectedId === overlay.id}

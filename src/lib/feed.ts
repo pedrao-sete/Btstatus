@@ -1,38 +1,31 @@
-import type { SocialMatch, SocialProfile, SocialState } from "./demo-world";
-import { getPoint } from "./points";
+import type { DollId, SocialProfile } from "./demo-world";
+import { getPoint, POINTS } from "./points";
+import type { PublicCheckIn, PublicMatch } from "./public-feed";
 
-export type FeedItem = {
+export type FeedPerson = {
   id: string;
-  kind: "check_in" | "favorite" | "match" | "intent";
-  playerId: string;
-  playerName: string;
-  pointId: string | null;
-  at: string;
-  text: string;
-  highlight: boolean;
+  apelido: string;
+  name: string;
+  doll: DollId;
 };
 
-function friendIds(state: SocialState, meId: string): Set<string> {
-  const ids = new Set<string>();
-  for (const row of state.friends) {
-    if (row.status !== "accepted") continue;
-    if (row.fromId === meId) ids.add(row.toId);
-    if (row.toId === meId) ids.add(row.fromId);
-  }
-  return ids;
-}
+export type PointCheckInGroup = {
+  pointId: string;
+  pointName: string;
+  count: number;
+  people: FeedPerson[];
+};
 
-function nameOf(profiles: SocialProfile[], id: string): string {
-  return profiles.find((profile) => profile.id === id)?.name ?? "Amigo";
-}
+export type PlayCard = {
+  id: string;
+  playerId: string;
+  name: string;
+  pointId: string;
+  count: number;
+  text: string;
+};
 
-function place(pointId: string): string {
-  const point = getPoint(pointId);
-  if (!point) return "um point";
-  return `${point.kind === "arena" ? "na" : "no"} ${point.name}`;
-}
-
-function saoPauloDay(iso: string): string {
+export function saoPauloDay(iso: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
@@ -41,94 +34,70 @@ function saoPauloDay(iso: string): string {
   }).format(new Date(iso));
 }
 
-/** Favorite is the point the player marked, otherwise the one with the most of their own check-ins. */
-export function favoritePointId(state: SocialState, meId: string): string | null {
-  if (state.favoritePointId) return state.favoritePointId;
-  const counts = new Map<string, number>();
-  for (const row of state.recentCheckIns) {
-    if (row.playerId !== meId) continue;
-    counts.set(row.pointId, (counts.get(row.pointId) ?? 0) + 1);
-  }
-  let best: string | null = null;
-  let bestCount = 0;
-  for (const [pointId, count] of counts) {
-    if (count > bestCount) {
-      best = pointId;
-      bestCount = count;
-    }
-  }
-  return best;
+function personOf(profiles: SocialProfile[], id: string): FeedPerson {
+  const profile = profiles.find((item) => item.id === id);
+  return {
+    id,
+    apelido: profile?.apelido ?? "jogador",
+    name: profile?.name || profile?.apelido || "Jogador",
+    doll: profile?.doll ?? "rafa",
+  };
 }
 
-export function buildFeed(state: SocialState, meId: string | null): FeedItem[] {
-  if (!meId) return [];
-  const friends = friendIds(state, meId);
-  if (friends.size === 0) return [];
-  const favorite = favoritePointId(state, meId);
-  const items: FeedItem[] = [];
+function place(pointId: string): string {
+  const point = getPoint(pointId);
+  if (!point) return "um point";
+  return `${point.kind === "arena" ? "na" : "no"} ${point.name}`;
+}
 
-  for (const row of state.recentCheckIns) {
-    if (!friends.has(row.playerId)) continue;
-    const onFavorite = Boolean(favorite && row.pointId === favorite);
-    const who = nameOf(state.profiles, row.playerId);
-    items.push({
-      id: `check:${row.id}`,
-      kind: onFavorite ? "favorite" : "check_in",
-      playerId: row.playerId,
-      playerName: who,
-      pointId: row.pointId,
-      at: row.createdAt,
-      text: onFavorite
-        ? `${who} fez check-in no seu point favorito, ${getPoint(row.pointId)?.name ?? "um point"}.`
-        : `${who} deu check-in ${place(row.pointId)}.`,
-      highlight: onFavorite,
-    });
-  }
+/** Today's check-ins grouped by point. Names are public apelidos only. */
+export function groupTodayCheckIns(
+  checkIns: PublicCheckIn[],
+  profiles: SocialProfile[],
+  now: Date,
+): PointCheckInGroup[] {
+  const today = saoPauloDay(now.toISOString());
+  return POINTS.map((point) => {
+    const rows = checkIns.filter((row) => row.pointId === point.id && saoPauloDay(row.createdAt) === today);
+    const seen = new Set<string>();
+    const people: FeedPerson[] = [];
+    for (const row of rows) {
+      if (seen.has(row.playerId)) continue;
+      seen.add(row.playerId);
+      people.push(personOf(profiles, row.playerId));
+    }
+    return { pointId: point.id, pointName: point.name, count: people.length, people };
+  }).filter((group) => group.count > 0);
+}
 
-  const matchesByFriendDay = new Map<string, SocialMatch[]>();
-  for (const match of state.matches) {
-    if (match.status !== "confirmed") continue;
-    const players = [...match.us, ...match.them];
-    for (const playerId of players) {
-      if (!friends.has(playerId)) continue;
-      const key = `${playerId}:${saoPauloDay(match.createdAt)}`;
-      const list = matchesByFriendDay.get(key) ?? [];
-      list.push(match);
-      matchesByFriendDay.set(key, list);
+/** Recent confirmed plays, grouped by person and point. */
+export function groupRecentPlays(matches: PublicMatch[], profiles: SocialProfile[], now: Date): PlayCard[] {
+  const cutoff = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+  const counts = new Map<string, { playerId: string; pointId: string; count: number; at: string }>();
+  for (const match of matches) {
+    if (new Date(match.createdAt).getTime() < cutoff) continue;
+    for (const playerId of match.playerIds) {
+      const key = `${playerId}:${match.pointId}`;
+      const current = counts.get(key);
+      if (!current) counts.set(key, { playerId, pointId: match.pointId, count: 1, at: match.createdAt });
+      else {
+        current.count += 1;
+        if (match.createdAt > current.at) current.at = match.createdAt;
+      }
     }
   }
-  for (const [key, matches] of matchesByFriendDay) {
-    const playerId = key.split(":")[0] ?? "";
-    const latest = [...matches].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-    if (!latest) continue;
-    const who = nameOf(state.profiles, playerId);
-    const count = matches.length;
-    items.push({
-      id: `match:${key}`,
-      kind: "match",
-      playerId,
-      playerName: who,
-      pointId: latest.pointId,
-      at: latest.createdAt,
-      text: count === 1 ? `${who} jogou 1 partida ${place(latest.pointId)}.` : `${who} jogou ${count} partidas.`,
-      highlight: false,
+  return [...counts.values()]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map((row) => {
+      const person = personOf(profiles, row.playerId);
+      const playWord = row.count === 1 ? "1 play" : `${row.count} plays`;
+      return {
+        id: `${row.playerId}:${row.pointId}`,
+        playerId: row.playerId,
+        name: person.name,
+        pointId: row.pointId,
+        count: row.count,
+        text: `${person.name} já fez ${playWord} ${place(row.pointId)}.`,
+      };
     });
-  }
-
-  for (const row of state.recentIntents) {
-    if (!friends.has(row.playerId)) continue;
-    const who = nameOf(state.profiles, row.playerId);
-    items.push({
-      id: `intent:${row.id}`,
-      kind: "intent",
-      playerId: row.playerId,
-      playerName: who,
-      pointId: row.pointId,
-      at: row.startsAt,
-      text: `${who} marcou que vai jogar ${place(row.pointId)}.`,
-      highlight: false,
-    });
-  }
-
-  return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
 }

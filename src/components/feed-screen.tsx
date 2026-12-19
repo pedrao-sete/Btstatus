@@ -1,126 +1,214 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { BandBadge } from "@/components/band-ui";
+import { Logo } from "@/components/logo";
 import { useGame } from "@/components/game-provider";
 import { usePlaySession } from "@/components/play-session";
-import { Logo } from "@/components/logo";
-import { LevelAvatar, playerXp } from "@/components/social-ui";
-import { profileById } from "@/lib/demo-world";
-import { buildFeed } from "@/lib/feed";
-import { COMMUNITY_MIN_SAMPLE } from "@/lib/community";
+import { WeatherError } from "@/components/weather-error";
+import { BAND_LABEL } from "@/lib/band";
+import { groupRecentPlays, groupTodayCheckIns, type PointCheckInGroup } from "@/lib/feed";
+import { loadPublicFeed, type PublicFeedData } from "@/lib/public-feed";
+import { browserSupabase } from "@/lib/supabase-browser";
+import { useWeather } from "@/lib/use-weather";
 
 export function FeedScreen() {
   const session = usePlaySession();
   const game = useGame();
-  const signedIn = Boolean(session.session);
-  const feed = signedIn ? buildFeed(game.state, game.meId) : [];
-  const friendCount = game.meId
-    ? game.state.friends.filter((row) => row.status === "accepted" && (row.fromId === game.meId || row.toId === game.meId)).length
-    : 0;
+  const weather = useWeather();
+  const [feed, setFeed] = useState<PublicFeedData | null>(null);
+  const [feedError, setFeedError] = useState<string | null>(null);
+  const [openPoint, setOpenPoint] = useState<string | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNow(new Date()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!session.ready) return;
+    if (session.mode === "unconfigured") {
+      const timer = window.setTimeout(() => {
+        setFeed({ profiles: [], checkIns: [], matches: [] });
+        setFeedError("Ainda não deu pra ler a movimentação.");
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    if (session.mode !== "supabase") {
+      const timer = window.setTimeout(() => {
+        const demo = game.state.profiles.some((profile) => profile.id === "julia");
+        setFeed({
+          profiles: demo ? [] : game.state.profiles,
+          checkIns: session.checkIns.map((row) => ({
+            id: row.id,
+            playerId: row.playerId,
+            pointId: row.pointId,
+            createdAt: row.createdAt,
+          })),
+          matches: demo
+            ? []
+            : game.state.matches
+                .filter((match) => match.status === "confirmed")
+                .map((match) => ({
+                  id: match.id,
+                  pointId: match.pointId,
+                  playerIds: [...match.us, ...match.them],
+                  createdAt: match.createdAt,
+                })),
+        });
+        setFeedError(null);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    const supabase = browserSupabase();
+    if (!supabase) return;
+    let cancel = false;
+    const timer = window.setTimeout(() => {
+      void loadPublicFeed(supabase)
+        .then((data) => {
+          if (!cancel) {
+            setFeed(data);
+            setFeedError(null);
+          }
+        })
+        .catch(() => {
+          if (!cancel) {
+            setFeed({ profiles: [], checkIns: [], matches: [] });
+            setFeedError("Ainda não deu pra ler a movimentação. O clima do dia continua abaixo.");
+          }
+        });
+    }, 0);
+    return () => {
+      cancel = true;
+      window.clearTimeout(timer);
+    };
+  }, [game.state.matches, game.state.profiles, session.checkIns, session.mode, session.ready]);
+
+  const groups = feed && now ? groupTodayCheckIns(feed.checkIns, feed.profiles, now) : [];
+  const plays = feed && now ? groupRecentPlays(feed.matches, feed.profiles, now) : [];
+  const checkInHref = session.session ? "/check-in" : "/entrar?next=/check-in";
 
   return (
     <AppShell>
       <div className="px-4 pt-4 pb-8">
-        <div className="flex h-12 items-center">
+        <div className="flex h-12 items-center justify-between">
           <Logo />
-        </div>
-        <h1 className="text-h1 mt-3">Feed</h1>
-        <p className="lead">O que seus amigos fizeram de verdade: check-in, partida e intenção de jogar.</p>
-
-        {!session.ready || !game.ready ? <p className="mt-4 text-small text-tinta-600">Carregando…</p> : null}
-
-        {session.ready && game.ready && !signedIn ? (
-          <section className="card mt-4 p-4">
-            <p className="text-body">Entre pra ver a atividade dos seus amigos. Sem login, o feed fica vazio.</p>
-            <Link className="btn p mt-3" href="/entrar?next=/">
+          {session.session ? null : (
+            <Link className="lnk" href="/entrar?next=/">
               Entrar
             </Link>
-            <Link className="btn s mt-2" href="/points">
-              Ver os points
-            </Link>
-          </section>
-        ) : null}
-
-        {session.ready && game.ready && signedIn && friendCount === 0 ? (
-          <section className="card mt-4 p-4">
-            <p className="text-body">Você ainda não tem amigos no app. Sem amizade aceita, não há atividade pra mostrar.</p>
-            <Link className="btn p mt-3" href="/amigos">
-              Adicionar amigos
-            </Link>
-            <Link className="btn s mt-2" href="/points">
-              Ver os points
-            </Link>
-          </section>
-        ) : null}
-
-        {session.ready && game.ready && signedIn && friendCount > 0 && feed.length === 0 ? (
-          <section className="card mt-4 p-4">
-            <p className="text-body">Seus amigos ainda não fizeram check-in, não registraram partida e não marcaram jogo.</p>
-            <Link className="btn s mt-3" href="/points">
-              Ver os points
-            </Link>
-          </section>
-        ) : null}
-
-        {feed.length > 0 ? (
-          <ul className="mt-4 flex flex-col gap-3">
-            {feed.map((item) => {
-              const person = profileById(game.state, item.playerId);
-              return (
-                <li key={item.id} className={`card p-3.5 ${item.highlight ? "border-sol-400" : ""}`}>
-                  <div className="flex items-start gap-3">
-                    {person ? <LevelAvatar doll={person.doll} xp={playerXp(game.state, person.id)} size={52} /> : null}
-                    <div>
-                      <p className="text-body">{item.text}</p>
-                      {item.highlight ? <p className="mt-1 text-caption text-tinta-700">No seu point favorito</p> : null}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-
-        {signedIn ? <CommunityCard /> : null}
-
-        <div className="mt-6 flex flex-col gap-2">
-          <Link className="btn p" href="/check-in">
-            Fazer check-in
-          </Link>
-          <Link className="btn s" href="/points">
-            Ver clima dos points
-          </Link>
+          )}
         </div>
+
+        <DayChip weather={weather} />
+
+        <h1 className="text-h1 mt-5">Feed</h1>
+        <p className="lead">Check-ins de hoje e plays recentes da comunidade.</p>
+
+        {feedError ? (
+          <section className="card mt-3 p-4">
+            <p className="text-body">{feedError}</p>
+            <Link className="btn p mt-3" href={checkInHref}>
+              Fazer check-in
+            </Link>
+          </section>
+        ) : null}
+        {!feed ? <p className="mt-4 text-small text-tinta-600">Carregando a movimentação…</p> : null}
+
+        <h2 className="s mt-5">Check-ins de hoje</h2>
+        {feed && !feedError && groups.length === 0 ? (
+          <section className="card mt-2 p-4">
+            <p className="text-body">Ainda ninguém deu check-in hoje. Seja o primeiro a abrir o dia.</p>
+            <Link className="btn p mt-3" href={checkInHref}>
+              Fazer check-in
+            </Link>
+          </section>
+        ) : null}
+        <ul className="mt-2 flex flex-col gap-3">
+          {groups.map((group) => (
+            <li key={group.pointId}>
+              <PointCheckInCard
+                group={group}
+                open={openPoint === group.pointId}
+                onToggle={() => setOpenPoint((current) => (current === group.pointId ? null : group.pointId))}
+              />
+            </li>
+          ))}
+        </ul>
+
+        <h2 className="s mt-5">Plays recentes</h2>
+        {feed && !feedError && plays.length === 0 ? (
+          <p className="mt-2 text-small text-tinta-700">Ainda não há play confirmado pra mostrar.</p>
+        ) : null}
+        <ul className="mt-2 flex flex-col gap-3">
+          {plays.map((play) => (
+            <li key={play.id} className="card border-mar-700 p-3.5">
+              <p className="text-caption font-semibold text-mar-700">Play</p>
+              <p className="mt-1 text-body">{play.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </AppShell>
   );
 }
 
-function CommunityCard() {
-  const game = useGame();
-  const stats = game.community;
+function DayChip({ weather }: { weather: ReturnType<typeof useWeather> }) {
+  if (weather.state.status === "loading") {
+    return <div aria-busy="true" className="mt-4 h-20 animate-pulse rounded-xl bg-areia-200" />;
+  }
+  if (weather.state.status === "error") {
+    return (
+      <div className="mt-4">
+        <WeatherError onRetry={weather.retry} />
+      </div>
+    );
+  }
+  const level = weather.state.data.day.verdict.level;
   return (
-    <section className="card mt-5 p-4">
-      <h2 className="text-h3">A galera</h2>
-      <p className="mt-1 text-caption text-tinta-600">Só números somados. Ninguém aparece com idade ou gênero.</p>
-      {game.communityNote ? <p className="mt-2 text-small text-tinta-700">{game.communityNote}</p> : null}
-      {!game.communityNote && stats && stats.averageAge === null ? (
-        <p className="mt-2 text-small text-tinta-700">
-          Ainda não há dados suficientes pra média de idade. Precisa de pelo menos {COMMUNITY_MIN_SAMPLE} pessoas que informaram a data, e hoje são {stats.ageSample}.
+    <Link href="/points" className="card mt-4 flex items-center justify-between gap-3 p-3.5">
+      <span>
+        <span className="block text-caption text-tinta-600">Hoje o dia está</span>
+        <span className="mt-1 block">
+          <BandBadge level={level} />
+        </span>
+        <span className="sr-only">{BAND_LABEL[level]}</span>
+      </span>
+      <span className="text-small font-semibold text-mar-700">Ver points</span>
+    </Link>
+  );
+}
+
+function PointCheckInCard({
+  group,
+  open,
+  onToggle,
+}: {
+  group: PointCheckInGroup;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const peopleWord = group.count === 1 ? "1 pessoa já deu check-in" : `${group.count} pessoas já deram check-in`;
+  return (
+    <div className="card p-3.5">
+      <button type="button" className="w-full text-left" onClick={onToggle} aria-expanded={open}>
+        <p className="text-body">
+          {peopleWord} no {group.pointName}.
         </p>
+        <p className="mt-1 text-caption text-tinta-600">{open ? "Ocultar quem foi" : "Ver quem fez check-in"}</p>
+      </button>
+      {open ? (
+        <ul className="mt-2">
+          {group.people.map((person) => (
+            <li key={person.id} className="text-small text-tinta-900">
+              @{person.apelido}
+            </li>
+          ))}
+        </ul>
       ) : null}
-      {!game.communityNote && stats?.averageAge !== null && stats?.averageAge !== undefined ? (
-        <p className="mt-2 text-body">Média de idade de quem informou: {stats.averageAge} anos.</p>
-      ) : null}
-      {!game.communityNote && stats && !stats.topRegion ? (
-        <p className="mt-2 text-small text-tinta-700">
-          Ainda não há dados suficientes pra região mais ativa. Precisa de pelo menos {COMMUNITY_MIN_SAMPLE} check-ins com região.
-        </p>
-      ) : null}
-      {!game.communityNote && stats?.topRegion ? (
-        <p className="mt-2 text-body">Região com mais check-ins: {stats.topRegion}.</p>
-      ) : null}
-    </section>
+    </div>
   );
 }

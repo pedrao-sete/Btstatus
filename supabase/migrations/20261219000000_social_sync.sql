@@ -8,6 +8,24 @@
 alter table public.check_ins add column if not exists verdict text;
 alter table public.profiles add column if not exists favorite_point_id text;
 
+-- Public feed. Anon can read check-ins and public profile fields, never GPS,
+-- email, or profile_private. Confirmed matches are readable by the community.
+drop policy if exists check_ins_select_anon on public.check_ins;
+create policy check_ins_select_anon on public.check_ins for select to anon using (true);
+drop policy if exists profiles_select_anon on public.profiles;
+create policy profiles_select_anon on public.profiles for select to anon using (true);
+drop policy if exists matches_select_public on public.matches;
+create policy matches_select_public on public.matches for select to anon, authenticated
+  using (status = 'confirmed');
+
+revoke select on public.check_ins from anon;
+grant select (id, user_id, point_id, created_at) on public.check_ins to anon;
+revoke select on public.profiles from anon;
+grant select (user_id, apelido, doll) on public.profiles to anon;
+revoke select on public.matches from anon;
+grant select (id, point_id, format, us_ids, them_ids, status, winner, created_at) on public.matches to anon;
+revoke all on public.profile_private from anon;
+
 -- Friends can read confirmed scores of people they play with in the feed.
 -- Until this policy exists, the feed still shows friends' check-ins and intents.
 drop policy if exists matches_select on public.matches;
