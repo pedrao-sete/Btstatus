@@ -23,6 +23,20 @@ export function withinCheckInRadius(
   return meters <= radiusMeters;
 }
 
+/** The "longe demais" screen is only honest when the measured distance is outside the radius. */
+export function farScreenShowsTooFar(meters: number | null, radiusMeters = playConfig.checkInRadiusMeters): boolean {
+  if (meters === null) return false;
+  return !withinCheckInRadius(meters, radiusMeters);
+}
+
+/** Do not round an outside distance down into the radius. */
+export function formatCheckInDistance(meters: number, radiusMeters = playConfig.checkInRadiusMeters): string {
+  if (meters > radiusMeters && Math.round(meters) <= radiusMeters) {
+    return `${meters.toFixed(1).replace(".", ",")} m`;
+  }
+  return formatDistance(meters);
+}
+
 export function formatDistance(meters: number): string {
   if (meters < 1000) return `${Math.round(meters)} m`;
   const km = Math.round((meters / 1000) * 10) / 10;

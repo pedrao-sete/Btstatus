@@ -1,5 +1,5 @@
 import { CircleCheck, Cloud, CloudRain, CloudSun, OctagonX, Sun, ThumbsUp, TriangleAlert } from "lucide-react";
-import { BAND_LABEL, BAND_METER, bandClass, type BandClass } from "@/lib/band";
+import { BAND_LABEL, bandClass, type BandClass } from "@/lib/band";
 import type { VerdictLevel } from "@/lib/verdict-rules";
 
 const ICONS = {
@@ -16,18 +16,6 @@ export function BandBadge({ level }: { level: VerdictLevel }) {
     <span className={`badge ${tone}`}>
       <Icon size={18} strokeWidth={2.5} aria-hidden="true" />
       {BAND_LABEL[level]}
-    </span>
-  );
-}
-
-export function BandMeter({ level, className = "" }: { level: VerdictLevel; className?: string }) {
-  const tone = bandClass(level);
-  const filled = BAND_METER[level];
-  return (
-    <span className={`meter ${tone} ${className}`} aria-label={`${filled} de 4`}>
-      {[0, 1, 2, 3].map((index) => (
-        <i key={index} className={index < filled ? "on" : undefined} />
-      ))}
     </span>
   );
 }

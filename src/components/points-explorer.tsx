@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { BandBadge } from "@/components/band-ui";
+import { DayWeather } from "@/components/day-screen";
 import { WeatherError } from "@/components/weather-error";
 import { courtsLabel, kindLabel, POINTS, type Point, type PointKind } from "@/lib/points";
 import { useWeather } from "@/lib/use-weather";
@@ -85,6 +86,7 @@ export function PointsExplorer() {
           </div>
         ) : (
           <div className="mt-4 flex flex-col gap-3">
+            <DayWeather />
             {state.status === "error" ? <WeatherError onRetry={retry} /> : null}
             {state.status === "loading" ? (
               <div aria-busy="true" className="flex flex-col gap-3">
@@ -116,12 +118,9 @@ export function PointsExplorer() {
                               <div className="mt-2">
                                 <BandBadge level={forecast.verdict.level} />
                               </div>
-                              <p className="mt-2 text-body text-tinta-900">
-                                <span className="text-num-l">{forecast.temperatureC}°</span>
-                                <span className="ml-2 text-small text-tinta-600">
-                                  vento {forecast.windKmh} km/h · chuva {formatMm(forecast.rainMmPerHour)} mm/h
-                                </span>
-                              </p>
+                              <p className="mt-2 text-num-l text-tinta-900">{forecast.temperatureC}°</p>
+                              <p className="text-small text-tinta-600">vento {forecast.windKmh} km/h</p>
+                              <p className="text-small text-tinta-600">chuva {formatMm(forecast.rainMmPerHour)} mm/h</p>
                             </>
                           ) : (
                             <p className="mt-2 text-small text-tinta-600">Clima carregando…</p>

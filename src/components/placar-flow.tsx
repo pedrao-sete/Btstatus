@@ -3,13 +3,14 @@
 import { Hourglass, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { FlowFrame, FlowNav } from "@/components/flow-nav";
 import { useGame } from "@/components/game-provider";
 import { LevelAvatar, LevelSheet, playerXp } from "@/components/social-ui";
 import { profileById } from "@/lib/demo-world";
 import { matchWinner, setError, type SetScore } from "@/lib/game";
 import { getPoint } from "@/lib/points";
+import { correctionDraft } from "@/lib/score-draft";
 
 function friendsHere(pointId: string, me: string, game: ReturnType<typeof useGame>) {
   const ids = new Set(
@@ -40,6 +41,20 @@ export function PlacarRegistrarScreen() {
   const [format, setFormat] = useState<"one" | "bestof3">("one");
   const [sets, setSets] = useState<SetScore[]>([{ us: 0, them: 0 }]);
   const [error, setErrorMessage] = useState<string | null>(null);
+  const correcting = game.state.matches.find((item) => item.id === params.get("corrigir"));
+
+  useEffect(() => {
+    if (!correcting) return;
+    const draft = correctionDraft(correcting);
+    const timer = window.setTimeout(() => {
+      setFormat(draft.format);
+      setSets(draft.sets);
+      setPartner(draft.us[1] === me ? draft.us[0] : draft.us[1]);
+      setA(draft.them[0]);
+      setB(draft.them[1]);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [correcting, me]);
 
   function bump(index: number, side: "us" | "them", delta: number) {
     setSets((current) => current.map((set, i) => (i === index ? { ...set, [side]: Math.max(0, set[side] + delta) } : set)));
@@ -108,12 +123,13 @@ export function PlacarRegistrarScreen() {
           disabled={Boolean(problem) || !me || !partner || !a || !b}
           onClick={() => {
             if (!me || problem) return;
-            void game
-              .registerMatch({ pointId: point?.id ?? "arena-santista", format, sets, us: [me, partner], them: [a, b] })
-              .then((id) => {
-                if (!id) setErrorMessage("Set termina em 6 com 2 de vantagem, ou 7–5 / 7–6.");
-                else router.push(`/placar/enviado?id=${id}`);
-              });
+            const save = correcting
+              ? game.correctMatch(correcting.id, sets).then(() => correcting.id)
+              : game.registerMatch({ pointId: point?.id ?? "arena-santista", format, sets, us: [me, partner], them: [a, b] });
+            void save.then((id) => {
+              if (!id) setErrorMessage("Set termina em 6 com 2 de vantagem, ou 7–5 / 7–6.");
+              else router.push(`/placar/enviado?id=${id}`);
+            });
           }}
         >
           Registrar placar
@@ -146,7 +162,7 @@ function Stepper({ label, value, onMinus, onPlus }: { label: string; value: numb
 export function PlacarEnviadoScreen() {
   const params = useSearchParams();
   const game = useGame();
-  const match = game.state.matches.find((item) => item.id === params.get("id")) ?? game.state.matches.find((item) => item.id === "pending-me");
+  const match = game.state.matches.find((item) => item.id === params.get("id"));
   const names = (ids: string[]) => ids.map((id) => profileById(game.state, id)?.name).filter(Boolean).join(" e ");
   return (
     <FlowFrame>
@@ -192,7 +208,7 @@ export function PlacarEnviadoScreen() {
         Voltar pro início
       </Link>
       {match?.status === "pending" ? (
-        <Link className="lnk" href={`/placar?point=${match.pointId}`}>
+        <Link className="lnk" href={`/placar?point=${match.pointId}&corrigir=${match.id}`}>
           Corrigir placar
         </Link>
       ) : null}
@@ -204,7 +220,7 @@ export function PlacarConfirmarScreen() {
   const params = useSearchParams();
   const router = useRouter();
   const game = useGame();
-  const match = game.state.matches.find((item) => item.id === (params.get("id") ?? "pending-them"));
+  const match = game.state.matches.find((item) => item.id === params.get("id"));
   const recorder = match ? profileById(game.state, match.recordedBy) : undefined;
   const meOnThem = match && game.meId ? match.them.includes(game.meId) : true;
   const left = meOnThem ? match?.sets[0]?.them : match?.sets[0]?.us;

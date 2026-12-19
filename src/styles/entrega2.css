@@ -23,7 +23,7 @@ h2.s{font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.01em}
 .field .help{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:15px;line-height:20px;font-weight:600;color:var(--color-nao-700)}
 .fine{font-size:14px;line-height:20px;font-weight:500;color:var(--color-tinta-700);text-align:center}
 .links{display:flex;justify-content:center;gap:4px}
-.links span{height:48px;padding:0 12px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--color-mar-700);text-decoration:underline;text-underline-offset:3px}
+.links a,.links span{height:48px;padding:0 12px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--color-mar-700);text-decoration:underline;text-underline-offset:3px}
 .bigic{width:112px;height:112px;border-radius:50%;border:3px solid var(--color-tinta-900);box-shadow:0 4px 0 var(--color-tinta-900);display:flex;align-items:center;justify-content:center;margin:0 auto}
 .tipcard{padding:4px 0}
 .tip{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;font-size:15px;line-height:20px;font-weight:500;color:var(--color-tinta-700)}

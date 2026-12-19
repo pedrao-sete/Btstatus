@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BandBadge, BandMeter, ConditionIcon } from "@/components/band-ui";
+import { BandBadge, ConditionIcon } from "@/components/band-ui";
 import { FlowFrame, FlowNav } from "@/components/flow-nav";
 import { usePlaySession } from "@/components/play-session";
 import { useClientNow } from "@/components/use-client-now";
@@ -126,7 +126,6 @@ export function IntentWhenScreen() {
               {sample && level ? (
                 <>
                   <ConditionIcon rainMmPerHour={sample.rainMmPerHour} cloudCoverPercent={sample.cloudCoverPercent} size={20} />
-                  <BandMeter level={level} />
                 </>
               ) : null}
             </button>
@@ -141,7 +140,6 @@ export function IntentWhenScreen() {
             <button key={item.hour} type="button" className={`slot ${bandClass(level)} ${hour === item.hour ? "on" : ""}`} onClick={() => setHour(item.hour)}>
               <span className="a">
                 {item.hour}h
-                <BandMeter level={level} />
               </span>
               <span className="b">{Math.round(item.temperatureC)}°</span>
             </button>

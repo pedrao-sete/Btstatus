@@ -13,11 +13,12 @@ import { useGame } from "@/components/game-provider";
 import { useClientNow } from "@/components/use-client-now";
 import { LevelSheet } from "@/components/social-ui";
 import { devAuthEnabled } from "@/lib/auth-mode";
-import { distanceMeters, formatDistance, offsetNorth, withinCheckInRadius } from "@/lib/geo";
+import { distanceMeters, farScreenShowsTooFar, formatCheckInDistance, formatDistance, offsetNorth, withinCheckInRadius } from "@/lib/geo";
+import { regionFromGps } from "@/lib/region";
 import { playConfig } from "@/lib/play-config";
 import { getPoint, kindLabel, POINTS, type Point } from "@/lib/points";
-import { alreadyCheckedInToday, countCheckInsToday } from "@/lib/presence";
 import { useWeather } from "@/lib/use-weather";
+import { alreadyCheckedInToday, countCheckInsToday } from "@/lib/presence";
 
 type Gps =
   | { status: "loading" }
@@ -212,6 +213,7 @@ export function CheckInConfirmScreen() {
   const params = useSearchParams();
   const router = useRouter();
   const session = usePlaySession();
+  const weather = useWeather();
   const point = getPoint(params.get("point") ?? "");
   const dev = params.get("devGps") === "far" ? "far" : params.get("devGps") === "near" ? "near" : null;
   const gps = useGps(dev, point ?? null);
@@ -245,7 +247,14 @@ export function CheckInConfirmScreen() {
     }
     setBusy(true);
     try {
-      await session.addCheckIn({ pointId: place.id, latitude: here.latitude, longitude: here.longitude });
+      const verdict = weather.state.status === "ready" ? weather.state.data.points.find((item) => item.id === place.id)?.verdict.level ?? null : null;
+      await session.addCheckIn({
+        pointId: place.id,
+        latitude: here.latitude,
+        longitude: here.longitude,
+        verdict,
+        region: regionFromGps(here.latitude, here.longitude),
+      });
       router.push(`/check-in/sucesso?point=${place.id}`);
     } catch {
       setOffline(true);
@@ -299,10 +308,28 @@ export function CheckInConfirmScreen() {
 
 export function CheckInFarScreen() {
   const params = useSearchParams();
+  const router = useRouter();
   const point = getPoint(params.get("point") ?? "") ?? POINTS[0];
-  const dev = params.get("devGps") === "near" ? "near" : "far";
+  const dev = params.get("devGps") === "far" ? "far" : params.get("devGps") === "near" ? "near" : null;
   const gps = useGps(dev, point);
   const meters = gps.status === "ready" ? distanceMeters(gps, point) : null;
+  const tooFar = farScreenShowsTooFar(meters);
+
+  useEffect(() => {
+    if (meters === null || tooFar) return;
+    const query = new URLSearchParams({ point: point.id });
+    if (dev) query.set("devGps", dev);
+    router.replace(`/check-in/confirmar?${query.toString()}`);
+  }, [dev, meters, point.id, router, tooFar]);
+
+  if (meters !== null && !tooFar) {
+    return (
+      <FlowFrame>
+        <FlowNav title="Fazer check-in" subtitle={point.name} backHref="/check-in" />
+        <p className="lead">Você tá a {formatCheckInDistance(meters)} do {point.name}. Dá pra fazer check-in.</p>
+      </FlowFrame>
+    );
+  }
 
   return (
     <FlowFrame>
@@ -313,7 +340,7 @@ export function CheckInFarScreen() {
         <div>
           <b>Você tá longe demais do point</b>
           <p>
-            Você tá a {meters === null ? "…" : formatDistance(meters)} do {point.name}. Chegue a até{" "}
+            Você tá a {meters === null ? "…" : formatCheckInDistance(meters)} do {point.name}. Chegue a até{" "}
             {playConfig.checkInRadiusMeters} m pra fazer check-in.
           </p>
         </div>

@@ -47,10 +47,8 @@ export const playConfig = {
   scoreWithNonFriends: false,
   /** Per-point ranking is the weekly points earned at that point. */
   rankingPerPoint: "weekly",
-  /** "Rodou a orla" uses the four points named in the entrega 3 spec. */
-  orlaPointIds: ["point-do-lelis", "point-do-italiano", "arena-santista", "familia-beach-tennis"],
   invite: {
-    text: "[TEXTO DO CONVITE · placeholder, a lia escreve]",
-    linkLabel: "[link do convite]",
+    /** Provisional copy. Swap this string when the official invite text arrives. */
+    text: "Bora jogar beach tennis em Santos? Entra no app, vê o clima dos points e me chama pra jogar.",
   },
 } as const;

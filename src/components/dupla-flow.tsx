@@ -86,6 +86,24 @@ export function DuplaEscolherScreen() {
       {game.dev ? <p className="dev-banner">Modo local — dados de exemplo</p> : null}
       <Head step={1} />
       <h1 className="text-h2 mt-4">Escolha o parceiro</h1>
+      {game.state.duoInvites
+        .filter((row) => row.to_id === me && row.status === "pending")
+        .map((row) => {
+          const from = profileById(game.state, row.from_id);
+          return (
+            <div key={row.id} className="card mt-3 p-3">
+              <p className="text-body">{from?.name ?? "Alguém"} te chamou pra dupla.</p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" className="btn p" onClick={() => void game.respondDuoInvite(row.id, "accepted")}>
+                  Aceitar
+                </button>
+                <button type="button" className="btn s" onClick={() => void game.respondDuoInvite(row.id, "declined")}>
+                  Recusar
+                </button>
+              </div>
+            </div>
+          );
+        })}
       {friends.length === 0 ? <p className="lead">Você ainda não tem amigos pra formar dupla.</p> : null}
       {friends.map((friend) => {
         const record = me ? pairRecord(game.state.matches, me, friend.id) : { games: 0, wins: 0, streak: 0 };
@@ -270,6 +288,9 @@ export function DuplaConfirmarScreen() {
   const record = me && partner ? pairRecord(game.state.matches, me.id, partner.id) : { games: 0, wins: 0, streak: 0 };
   const percent = chemistryPercent(record.wins, record.games);
   const [sent, setSent] = useState(false);
+  const existing = game.state.duoInvites.find(
+    (row) => me && partner && ((row.from_id === me.id && row.to_id === partner.id) || (row.from_id === partner.id && row.to_id === me.id)),
+  );
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[430px] bg-areia-50 px-4 pb-8">
       <Head step={3} />
@@ -295,8 +316,16 @@ export function DuplaConfirmarScreen() {
           <p className="infoaz">
             {partner.name} recebe o convite e escolhe aceitar ou recusar. O convite vale por <b>48 horas</b>. A dupla só vale depois do aceite.
           </p>
-          {sent ? <p className="mt-3 text-small text-otimo-700">Convite enviado. Vale por 48 horas.</p> : null}
-          <button type="button" className="btn p mt-4" onClick={() => setSent(true)}>
+          {sent || existing?.status === "pending" ? <p className="mt-3 text-small text-otimo-700">Convite enviado. Vale por 48 horas.</p> : null}
+          {existing?.status === "accepted" ? <p className="mt-3 text-small text-otimo-700">Convite aceito.</p> : null}
+          {existing?.status === "declined" ? <p className="mt-3 text-small text-tinta-700">Convite recusado.</p> : null}
+          <button
+            type="button"
+            className="btn p mt-4"
+            onClick={() => {
+              void game.sendDuoInvite(partner.id).then(() => setSent(true));
+            }}
+          >
             Enviar convite à {partner.name}
           </button>
           <Link className="lnk" href={`/dupla/quimica?com=${partner.id}`}>

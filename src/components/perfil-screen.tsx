@@ -9,7 +9,7 @@ import { useGame } from "@/components/game-provider";
 import { LevelAvatar, LevelPill, playerXp } from "@/components/social-ui";
 import { Logo } from "@/components/logo";
 import { profileById } from "@/lib/demo-world";
-import { ACHIEVEMENTS, inCurrentWeek, levelForXp, rankWeekly } from "@/lib/game";
+import { ACHIEVEMENTS, achievementProgress, inCurrentWeek, levelForXp, rankWeekly } from "@/lib/game";
 import { getPoint } from "@/lib/points";
 
 export function PerfilScreen() {
@@ -66,6 +66,21 @@ export function PerfilScreen() {
     .slice(0, 3);
   const friends = game.state.friends.filter((row) => row.status === "accepted" && (row.fromId === me.id || row.toId === me.id)).length;
   const have = new Set(game.state.unlocked.filter((row) => row.playerId === me.id).map((row) => row.achievementId));
+  const myChecks = game.state.recentCheckIns
+    .filter((row) => row.playerId === me.id)
+    .map((row) => ({ pointId: row.pointId, at: row.createdAt, verdict: row.verdict }));
+  const progressInput = {
+    checkIns: myChecks.length
+      ? myChecks
+      : game.state.xp
+          .filter((row) => row.playerId === me.id && row.reason === "check_in")
+          .map((row) => ({ pointId: row.pointId || "", at: row.createdAt, verdict: null })),
+    confirmedMatches: game.state.matches.filter((match) => match.status === "confirmed" && [...match.us, ...match.them].includes(me.id)).length,
+    wins: 0,
+    chemistryAtLeast80: false,
+    confirmedWithoutContest: game.state.matches.filter((match) => match.status === "confirmed" && [...match.us, ...match.them].includes(me.id)).length,
+    contested: game.state.matches.filter((match) => match.status === "contested").length,
+  };
 
   return (
     <AppShell>
@@ -73,9 +88,9 @@ export function PerfilScreen() {
         {game.dev ? <p className="dev-banner -mx-4 mb-3">Modo local — dados de exemplo</p> : null}
         <div className="flex h-12 items-center justify-between">
           <Logo />
-          <button type="button" className="nbk" aria-label="Ajustes">
+          <Link href="/configuracoes" className="nbk" aria-label="Ajustes">
             <Settings size={22} aria-hidden="true" />
-          </button>
+          </Link>
         </div>
         <div className="mt-4 flex flex-col items-center text-center">
           <LevelAvatar doll={me.doll} xp={xp} size={160} />
@@ -159,7 +174,11 @@ export function PerfilScreen() {
                   )}
                 </span>
                 {item.name}
-                {got ? null : <small>bloqueada</small>}
+                {got ? null : (
+                  <small>
+                    {achievementProgress(item.id, progressInput).current}/{achievementProgress(item.id, progressInput).target}
+                  </small>
+                )}
               </div>
             );
           })}

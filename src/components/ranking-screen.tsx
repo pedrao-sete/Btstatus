@@ -39,6 +39,19 @@ export function RankingScreen() {
   const mine = rows.find((row) => row.playerId === me);
   const ahead = mine ? rows.filter((row) => row.position === mine.position - 1)[0] : undefined;
 
+  if (!me) {
+    return (
+      <AppShell>
+        <div className="px-4 pt-6">
+          <p className="lead">Entre pra ver o ranking. Sem login, não há pontuação pra mostrar.</p>
+          <Link className="btn p mt-4" href="/entrar?next=/ranking">
+            Entrar
+          </Link>
+        </div>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell>
       <div className="relative px-4 pt-4 pb-28">

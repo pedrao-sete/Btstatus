@@ -1,10 +1,5 @@
-import { AppShell } from "@/components/app-shell";
-import { DayScreen } from "@/components/day-screen";
+import { FeedScreen } from "@/components/feed-screen";
 
 export default function HomePage() {
-  return (
-    <AppShell>
-      <DayScreen />
-    </AppShell>
-  );
+  return <FeedScreen />;
 }

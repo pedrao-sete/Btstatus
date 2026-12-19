@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { distanceMeters, formatDistance, offsetNorth, withinCheckInRadius } from "./geo";
+import { distanceMeters, farScreenShowsTooFar, formatCheckInDistance, formatDistance, offsetNorth, withinCheckInRadius } from "./geo";
 import { playConfig } from "./play-config";
 
 const santista = { latitude: -23.959173, longitude: -46.31749 };
@@ -25,5 +25,14 @@ describe("check-in radius", () => {
   it("treats the radius itself as inside", () => {
     assert.equal(withinCheckInRadius(200, 200), true);
     assert.equal(withinCheckInRadius(201, 200), false);
+  });
+
+  it("does not call a player too far when the measured distance is inside the radius", () => {
+    assert.equal(farScreenShowsTooFar(37), false);
+    assert.equal(farScreenShowsTooFar(200), false);
+    assert.equal(farScreenShowsTooFar(241), true);
+    assert.equal(farScreenShowsTooFar(null), false);
+    assert.equal(formatCheckInDistance(200.4), "200,4 m");
+    assert.equal(formatCheckInDistance(241), "241 m");
   });
 });

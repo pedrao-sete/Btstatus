@@ -1,5 +1,6 @@
 import type { Skill, SkillLevel } from "./game";
 import { playConfig } from "./play-config";
+import { POINTS } from "./points";
 
 export type DollId = "rafa" | "lu" | "carol" | "biel";
 
@@ -15,6 +16,23 @@ export type SocialProfile = {
   apelido: string;
   name: string;
   doll: DollId;
+};
+
+/** Own private answers. Never attach these to another player's public profile. */
+export type PrivateProfile = {
+  birthDate: string | null;
+  gender: "mulher" | "homem" | "nao_binario" | "prefiro_nao_dizer" | null;
+  playCategory: "iniciante" | "d" | "c" | "b" | "a" | "pro" | null;
+  dominantHand: "destra" | "canhota" | "ambidestra" | null;
+  courtPreference: "coberta" | "aberta" | "tanto_faz" | null;
+};
+
+export const EMPTY_PRIVATE: PrivateProfile = {
+  birthDate: null,
+  gender: null,
+  playCategory: null,
+  dominantHand: null,
+  courtPreference: null,
 };
 
 export type Friendship = {
@@ -72,6 +90,12 @@ export type SocialState = {
   presence: SocialPresence[];
   unlocked: { playerId: string; achievementId: string }[];
   celebrations: Celebration[];
+  duoInvites: { id: string; from_id: string; to_id: string; status: "pending" | "accepted" | "declined" | "expired"; expires_at: string }[];
+  recentCheckIns: { id: string; playerId: string; pointId: string; createdAt: string; verdict: "otimo" | "bom" | "arriscado" | "nao_recomendado" | null }[];
+  recentIntents: { id: string; playerId: string; pointId: string; startsAt: string }[];
+  favoritePointId: string | null;
+  /** Only the signed-in player's private fields. Other users are never loaded here. */
+  minePrivate: PrivateProfile;
 };
 
 export type DemoVariant = "full" | "amigos-vazio" | "dupla-vazio";
@@ -131,7 +155,7 @@ export function buildDemoWorld(now: Date, variant: DemoVariant = "full"): Social
     sourceId: "lifetime-me",
     createdAt: at(now, -30, 11),
   });
-  for (const pointId of playConfig.orlaPointIds) {
+  for (const pointId of POINTS.map((point) => point.id)) {
     xp.push({
       id: `orla-${pointId}`,
       playerId: "me",
@@ -231,6 +255,11 @@ export function buildDemoWorld(now: Date, variant: DemoVariant = "full"): Social
       { playerId: "me", achievementId: "cedo" },
     ],
     celebrations: [],
+    duoInvites: [],
+    recentCheckIns: [],
+    recentIntents: [],
+    favoritePointId: "point-do-lelis",
+    minePrivate: { ...EMPTY_PRIVATE },
   };
   return state;
 }

@@ -3,17 +3,34 @@
 import { Cloud, Droplets, Wind } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BandBadge, BandMeter, BandMark } from "@/components/band-ui";
+import { BandBadge, BandMark } from "@/components/band-ui";
 import { HourlyStrip } from "@/components/hourly-strip";
 import { Logo } from "@/components/logo";
 import { WeatherError } from "@/components/weather-error";
-import { BAND_LABEL, BAND_METER, bandClass, sceneSrc } from "@/lib/band";
+import { BAND_LABEL, bandClass, sceneSrc } from "@/lib/band";
 import { courtsLabel, kindLabel, POINTS, type PointKind } from "@/lib/points";
 import { updatedLabel, useWeather } from "@/lib/use-weather";
 import { formatMm, type RenderedForecast } from "@/lib/weather";
 import type { VerdictLevel } from "@/lib/verdict-rules";
 
 const LEGEND: VerdictLevel[] = ["otimo", "bom", "arriscado", "nao_recomendado"];
+
+export function DayWeather() {
+  const { state, retry } = useWeather();
+  return (
+    <div>
+      <p className="mt-3.5 text-small text-tinta-600">{state.status === "ready" ? state.data.dateLabel : "Santos/SP"}</p>
+      <h2 className="text-h2 mt-0.5">Como tá o dia?</h2>
+      {state.status === "loading" ? <div aria-busy="true" className="mt-4 h-40 animate-pulse rounded-xl bg-areia-200" /> : null}
+      {state.status === "error" ? (
+        <div className="mt-4">
+          <WeatherError onRetry={retry} />
+        </div>
+      ) : null}
+      {state.status === "ready" ? <DayReady data={state.data} compact /> : null}
+    </div>
+  );
+}
 
 export function DayScreen() {
   const { state, retry } = useWeather();
@@ -51,8 +68,10 @@ export function DayScreen() {
 
 function DayReady({
   data,
+  compact = false,
 }: {
   data: Extract<ReturnType<typeof useWeather>["state"], { status: "ready" }>["data"];
+  compact?: boolean;
 }) {
   const day = data.day;
   const tone = bandClass(day.verdict.level);
@@ -80,10 +99,6 @@ function DayReady({
             <BandMark level={day.verdict.level} size={28} />
             {BAND_LABEL[day.verdict.level]}
           </h2>
-          <p className="mt-1 flex items-center gap-2 text-[14px] leading-[18px] font-semibold text-tinta-700">
-            <BandMeter level={day.verdict.level} />
-            faixa {BAND_METER[day.verdict.level]} de 4
-          </p>
           <p className="s">{day.verdict.summary}</p>
           <dl className="stats">
             <div>
@@ -111,6 +126,7 @@ function DayReady({
         </div>
       </section>
 
+      {compact ? null : (
       <section className="mt-5">
         <div className="mb-2.5 flex items-baseline justify-between">
           <h2 className="text-h2">Clima por point</h2>
@@ -128,6 +144,7 @@ function DayReady({
           })}
         </ul>
       </section>
+      )}
 
       <section className="mt-5">
         <div className="mb-2.5 flex items-baseline justify-between gap-3">
@@ -143,9 +160,8 @@ function DayReady({
         <p className="mb-1 text-small text-tinta-700">Como ler as faixas</p>
         <ul>
           {LEGEND.map((level) => (
-            <li key={level} className="flex min-h-11 items-center justify-between gap-3">
+            <li key={level} className="flex min-h-11 items-center gap-3">
               <BandBadge level={level} />
-              <BandMeter level={level} />
             </li>
           ))}
         </ul>

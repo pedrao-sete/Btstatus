@@ -10,9 +10,12 @@ import { levelForXp } from "@/lib/game";
 import { playConfig } from "@/lib/play-config";
 import { getPoint } from "@/lib/points";
 import { APP_NAME } from "@/lib/brand";
+import { usePlaySession } from "@/components/play-session";
+import Link from "next/link";
 
 export function AmigosScreen({ empty = false }: { empty?: boolean }) {
   const game = useGame();
+  const session = usePlaySession();
   const me = game.meId;
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -42,7 +45,7 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
   }
 
   async function share() {
-    const payload = { title: APP_NAME, text: playConfig.invite.text, url: playConfig.invite.linkLabel };
+    const payload = { title: APP_NAME, text: playConfig.invite.text, url: window.location.origin };
     if (navigator.share) {
       try {
         await navigator.share(payload);
@@ -53,6 +56,18 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
     }
     await navigator.clipboard.writeText(`${payload.text} ${payload.url}`);
     setToast("Link copiado");
+  }
+
+  if (!session.session) {
+    return (
+      <FlowFrame>
+        <FlowNav title="Amigos" backHref="/" />
+        <p className="lead">Entre pra adicionar amigos. Sem login, a lista fica vazia.</p>
+        <Link className="btn p mt-4" href="/entrar?next=/amigos">
+          Entrar
+        </Link>
+      </FlowFrame>
+    );
   }
 
   return (
@@ -67,7 +82,7 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
       ) : null}
       <div className="mt-4 flex gap-2">
         <input
-          className="in min-w-0 flex-1"
+          className="in min-w-0 flex-1 rounded-[14px] border-2 border-borda-forte bg-branco px-4"
           placeholder="Adicionar por apelido"
           value={query}
           onChange={(event) => setQuery(event.target.value.toLowerCase())}
@@ -89,15 +104,13 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
       </button>
       {showEmpty ? (
         <section className="card mt-4 p-4">
-          <p className="selo sem">texto da lia</p>
           <p className="mt-3 text-body">{playConfig.invite.text}</p>
-          <p className="mt-2 text-small text-tinta-600">{playConfig.invite.linkLabel}</p>
           <div className="mt-3 flex flex-col gap-2">
             <button
               type="button"
               className="btn s"
               onClick={() => {
-                void navigator.clipboard.writeText(`${playConfig.invite.text} ${playConfig.invite.linkLabel}`);
+                void navigator.clipboard.writeText(`${playConfig.invite.text} ${window.location.origin}`);
                 setToast("Link copiado");
               }}
             >

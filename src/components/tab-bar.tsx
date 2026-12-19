@@ -1,11 +1,11 @@
 "use client";
 
-import { CloudSun, MapPin, Trophy, UserRound } from "lucide-react";
+import { MapPin, Newspaper, Trophy, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "Clima", icon: CloudSun },
+  { href: "/", label: "Feed", icon: Newspaper },
   { href: "/points", label: "Points", icon: MapPin },
   { href: "/ranking", label: "Ranking", icon: Trophy },
   { href: "/perfil", label: "Perfil", icon: UserRound },

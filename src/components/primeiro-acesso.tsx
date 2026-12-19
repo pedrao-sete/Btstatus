@@ -8,6 +8,8 @@ import { FlowFrame } from "@/components/flow-nav";
 import { useGame } from "@/components/game-provider";
 import { DOLLS, type DollId } from "@/lib/demo-world";
 import { nicknameProblem, nicknameSuggestions } from "@/lib/game";
+import { PrivateFields } from "@/components/private-fields";
+import { EMPTY_PRIVATE, type PrivateProfile } from "@/lib/demo-world";
 
 export function PrimeiroAcessoScreen() {
   const game = useGame();
@@ -15,6 +17,8 @@ export function PrimeiroAcessoScreen() {
   const [apelido, setApelido] = useState("");
   const [doll, setDoll] = useState<DollId | null>(null);
   const [checked, setChecked] = useState<string | null>(null);
+  const [priv, setPriv] = useState<PrivateProfile>(EMPTY_PRIVATE);
+  const [showOptional, setShowOptional] = useState(false);
   const issue = apelido ? nicknameProblem(apelido) : null;
 
   useEffect(() => {
@@ -74,13 +78,17 @@ export function PrimeiroAcessoScreen() {
           </button>
         ))}
       </div>
+      <button type="button" className="lnk mt-4" onClick={() => setShowOptional((open) => !open)}>
+        {showOptional ? "Esconder dados opcionais" : "Dados opcionais, se quiser"}
+      </button>
+      {showOptional ? <PrivateFields value={priv} onChange={setPriv} /> : null}
       <button
         type="button"
         className={`btn mt-4 ${ready ? "p" : "off"}`}
         disabled={!ready}
         onClick={() => {
           if (!doll) return;
-          void game.saveProfile(apelido, doll).then(() => router.replace("/perfil"));
+          void game.saveProfile(apelido, doll).then(() => game.savePrivate(priv)).then(() => router.replace("/perfil"));
         }}
       >
         {label}

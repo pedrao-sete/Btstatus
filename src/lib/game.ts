@@ -1,4 +1,5 @@
 import { playConfig } from "./play-config";
+import { POINTS } from "./points";
 
 export const TIME_ZONE = "America/Sao_Paulo";
 
@@ -244,7 +245,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: "primeira-vitoria", name: "Primeira vitória", icon: "trofeu", rule: "Primeira vitória confirmada" },
   { id: "dupla-entrosada", name: "Dupla entrosada", icon: "coracao", rule: "Química de 80% ou mais" },
   { id: "dez-partidas", name: "10 partidas", icon: "raquete", rule: "10 partidas confirmadas" },
-  { id: "orla", name: "Rodou a orla", icon: "bola-24", rule: "Jogar nos 4 points da orla" },
+  { id: "orla", name: "Rodou a orla", icon: "bola-24", rule: "Jogar em todos os points" },
   { id: "cedo", name: "Cedo na areia", icon: "sol", rule: "Check-in antes das 8h" },
   { id: "jogo-limpo", name: "Jogo limpo", icon: "escudo-24", rule: "10 placares confirmados sem contestação" },
 ];
@@ -280,7 +281,7 @@ export function unlockedAchievements(input: UnlockInput): AchievementId[] {
   if (input.chemistryAtLeast80) ids.push("dupla-entrosada");
   if (input.confirmedMatches >= 10) ids.push("dez-partidas");
   const points = new Set(input.checkIns.map((row) => row.pointId));
-  if (playConfig.orlaPointIds.every((id) => points.has(id))) ids.push("orla");
+  if (POINTS.every((point) => points.has(point.id))) ids.push("orla");
   if (input.checkIns.some((row) => saoPauloParts(new Date(row.at)).hour < 8)) ids.push("cedo");
   if (input.confirmedWithoutContest >= 10 && input.contested === 0) ids.push("jogo-limpo");
   return ids;
@@ -305,12 +306,40 @@ export function pairStrengths(
     .map(({ skill, mine: mineLevel, theirs: theirLevel }) => ({ skill, mine: mineLevel, theirs: theirLevel }));
 }
 
-/** Provisional phrase. The old dupla table was not in this handoff. */
+/** Easy to edit. Shown on the pair screen after both players save a self-assessment. */
+export const PAIR_PROFILE_COPY = {
+  ofensiva: "Dupla mais ofensiva",
+  defensiva: "Dupla mais defensiva",
+  equilibrada: "os dois jogam parecido",
+  desequilibrada: "um puxa mais o jogo que o outro",
+} as const;
+
 export function pairProfile(mine: Record<Skill, SkillLevel>, theirs: Record<Skill, SkillLevel>): string {
   const attack = (mine.saque + mine.rede + theirs.saque + theirs.rede) / 4;
   const mineSum = SKILLS.reduce((sum, skill) => sum + mine[skill], 0);
   const theirSum = SKILLS.reduce((sum, skill) => sum + theirs[skill], 0);
-  const style = attack >= 2.5 ? "ofensiva" : "defensiva";
-  const balance = Math.abs(mineSum - theirSum) <= 2 ? "equilibrada" : "desequilibrada";
-  return `${style} & ${balance}`;
+  const style = attack >= 2.5 ? PAIR_PROFILE_COPY.ofensiva : PAIR_PROFILE_COPY.defensiva;
+  const balance = Math.abs(mineSum - theirSum) <= 2 ? PAIR_PROFILE_COPY.equilibrada : PAIR_PROFILE_COPY.desequilibrada;
+  return `${style}, ${balance}`;
+}
+
+export function achievementProgress(
+  id: AchievementId,
+  input: UnlockInput,
+): { current: number; target: number } {
+  const byPoint = new Map<string, number>();
+  for (const row of input.checkIns) byPoint.set(row.pointId, (byPoint.get(row.pointId) ?? 0) + 1);
+  const bestPoint = Math.max(0, ...byPoint.values());
+  const visited = POINTS.filter((point) => byPoint.has(point.id)).length;
+  const otimo = input.checkIns.filter((row) => row.verdict === "otimo").length;
+  if (id === "primeiro-check-in") return { current: Math.min(1, input.checkIns.length), target: 1 };
+  if (id === "fiel") return { current: Math.min(5, bestPoint), target: 5 };
+  if (id === "semanas") return { current: Math.min(3, new Set(input.checkIns.map((row) => weekStart(new Date(row.at)).toISOString())).size), target: 3 };
+  if (id === "leu-o-tempo") return { current: Math.min(5, otimo), target: 5 };
+  if (id === "primeira-vitoria") return { current: Math.min(1, input.wins), target: 1 };
+  if (id === "dupla-entrosada") return { current: input.chemistryAtLeast80 ? 1 : 0, target: 1 };
+  if (id === "dez-partidas") return { current: Math.min(10, input.confirmedMatches), target: 10 };
+  if (id === "orla") return { current: visited, target: POINTS.length };
+  if (id === "cedo") return { current: input.checkIns.some((row) => saoPauloParts(new Date(row.at)).hour < 8) ? 1 : 0, target: 1 };
+  return { current: Math.min(10, input.confirmedWithoutContest), target: 10 };
 }
