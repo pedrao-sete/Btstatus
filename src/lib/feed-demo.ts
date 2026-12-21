@@ -4,7 +4,7 @@ import type { PublicCheckIn, PublicMatch } from "./public-feed";
 /** Turn this off to hide the example feed. Real Supabase rows always win when they exist. */
 export const ENABLE_FEED_DEMO_DATA = true;
 
-export const FEED_DEMO_LABEL = "Dados de exemplo (teste)";
+export const FEED_DEMO_LABEL = "Dados de exemplo";
 
 const PEOPLE: SocialProfile[] = [
   { id: "demo-pedrao", apelido: "Pedrão", name: "Pedrão", doll: "rafa" },

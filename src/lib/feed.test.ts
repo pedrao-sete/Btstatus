@@ -67,7 +67,7 @@ describe("feed demo data", () => {
     const demo = feedDemoData(now);
     const names = new Set(demo.profiles.map((profile) => profile.name));
     assert.deepEqual([...names].sort(), ["Jujuba", "Nicão", "Pedrão", "Vitão"]);
-    assert.equal(FEED_DEMO_LABEL, "Dados de exemplo (teste)");
+    assert.equal(FEED_DEMO_LABEL, "Dados de exemplo");
     const groups = groupTodayCheckIns(demo.checkIns, demo.profiles, now);
     assert.equal(groups.find((group) => group.pointId === "point-do-italiano")?.count, 5);
     assert.equal(groups.find((group) => group.pointId === "point-do-lelis")?.count, 3);
@@ -76,6 +76,9 @@ describe("feed demo data", () => {
     const plays = groupRecentPlays(demo.matches, demo.profiles, now);
     assert.ok(plays.length >= 3);
     assert.ok(plays.every((play) => names.has(play.name)));
+    const arena = plays.find((play) => play.pointId === "arena-santista");
+    assert.match(arena?.text ?? "", /na Arena Santista/);
+    assert.doesNotMatch(arena?.text ?? "", /no Arena/);
   });
 
   it("keeps real rows and drops the example set when real activity exists", () => {

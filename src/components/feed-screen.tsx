@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronDown, ChevronUp, Clock, MapPin, Users } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -7,10 +9,12 @@ import { BandBadge } from "@/components/band-ui";
 import { Logo } from "@/components/logo";
 import { useGame } from "@/components/game-provider";
 import { usePlaySession } from "@/components/play-session";
+import { LevelAvatar } from "@/components/social-ui";
 import { WeatherError } from "@/components/weather-error";
 import { BAND_LABEL } from "@/lib/band";
-import { groupRecentPlays, groupTodayCheckIns, type PointCheckInGroup } from "@/lib/feed";
+import { groupRecentPlays, groupTodayCheckIns, type PlayCard, type PointCheckInGroup } from "@/lib/feed";
 import { chooseFeedData, FEED_DEMO_LABEL } from "@/lib/feed-demo";
+import { getPoint } from "@/lib/points";
 import { loadPublicFeed, type PublicFeedData } from "@/lib/public-feed";
 import { browserSupabase } from "@/lib/supabase-browser";
 import { useWeather } from "@/lib/use-weather";
@@ -78,7 +82,7 @@ export function FeedScreen() {
         .catch(() => {
           if (!cancel) {
             setFeed({ profiles: [], checkIns: [], matches: [] });
-            setFeedError("Ainda não deu pra ler a movimentação. O clima do dia continua abaixo.");
+            setFeedError("Ainda não deu pra ler a movimentação.");
           }
         });
     }, 0);
@@ -107,8 +111,14 @@ export function FeedScreen() {
 
         <DayChip weather={weather} />
 
-        <h1 className="text-h1 mt-5">Feed</h1>
-        <p className="lead">Check-ins de hoje e plays recentes da comunidade.</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <h1 className="text-h1">Feed</h1>
+          {chosen?.demo ? (
+            <p className="shrink-0 rounded-full border-2 border-tinta-900 bg-sol-400 px-2.5 py-1 text-[12px] leading-4 font-bold">
+              {FEED_DEMO_LABEL}
+            </p>
+          ) : null}
+        </div>
 
         {feedError && !chosen?.demo ? (
           <section className="card mt-3 p-4">
@@ -118,14 +128,9 @@ export function FeedScreen() {
             </Link>
           </section>
         ) : null}
-        {chosen?.demo ? (
-          <p className="mt-3 inline-flex rounded-full border-2 border-tinta-900 bg-sol-400 px-3 py-1 text-caption font-bold">
-            {FEED_DEMO_LABEL}
-          </p>
-        ) : null}
         {!feed ? <p className="mt-4 text-small text-tinta-600">Carregando a movimentação…</p> : null}
 
-        <h2 className="s mt-5">Check-ins de hoje</h2>
+        <h2 className="s mt-4">Check-ins de hoje</h2>
         {chosen && !chosen.demo && !feedError && groups.length === 0 ? (
           <section className="card mt-2 p-4">
             <p className="text-body">Ainda ninguém deu check-in hoje. Seja o primeiro a abrir o dia.</p>
@@ -134,7 +139,7 @@ export function FeedScreen() {
             </Link>
           </section>
         ) : null}
-        <ul className="mt-2 flex flex-col gap-3">
+        <ul className="mt-2 flex flex-col gap-2">
           {groups.map((group) => (
             <li key={group.pointId}>
               <PointCheckInCard
@@ -146,15 +151,14 @@ export function FeedScreen() {
           ))}
         </ul>
 
-        <h2 className="s mt-5">Plays recentes</h2>
+        <h2 className="s mt-4">Plays recentes</h2>
         {chosen && !chosen.demo && !feedError && plays.length === 0 ? (
           <p className="mt-2 text-small text-tinta-700">Ainda não há play confirmado pra mostrar.</p>
         ) : null}
-        <ul className="mt-2 flex flex-col gap-3">
+        <ul className="mt-2 flex flex-col gap-2">
           {plays.map((play) => (
-            <li key={play.id} className="card border-mar-700 p-3.5">
-              <p className="text-caption font-semibold text-mar-700">Play</p>
-              <p className="mt-1 text-body">{play.text}</p>
+            <li key={play.id}>
+              <PlayRow play={play} />
             </li>
           ))}
         </ul>
@@ -169,26 +173,25 @@ export function FeedScreen() {
 
 function DayChip({ weather }: { weather: ReturnType<typeof useWeather> }) {
   if (weather.state.status === "loading") {
-    return <div aria-busy="true" className="mt-4 h-20 animate-pulse rounded-xl bg-areia-200" />;
+    return <div aria-busy="true" className="mt-3 h-14 animate-pulse rounded-xl bg-areia-200" />;
   }
   if (weather.state.status === "error") {
     return (
-      <div className="mt-4">
+      <div className="mt-3">
         <WeatherError onRetry={weather.retry} />
       </div>
     );
   }
-  const level = weather.state.data.day.verdict.level;
+  const day = weather.state.data.day;
   return (
-    <Link href="/points" className="card mt-4 flex items-center justify-between gap-3 p-3.5">
-      <span>
-        <span className="block text-caption text-tinta-600">Hoje o dia está</span>
-        <span className="mt-1 block">
-          <BandBadge level={level} />
-        </span>
-        <span className="sr-only">{BAND_LABEL[level]}</span>
-      </span>
-      <span className="text-small font-semibold text-mar-700">Ver points</span>
+    <Link
+      href="/points"
+      className="card mt-3 flex items-center gap-3 px-3 py-2.5"
+      aria-label={`${day.temperatureC} graus, ${BAND_LABEL[day.verdict.level]}. Abrir points`}
+    >
+      <span className="text-[28px] leading-8 font-bold tracking-[-0.02em]">{day.temperatureC}°</span>
+      <BandBadge level={day.verdict.level} />
+      <span className="ml-auto text-small font-semibold text-mar-700">Points ›</span>
     </Link>
   );
 }
@@ -211,21 +214,35 @@ function PointCheckInCard({
   open: boolean;
   onToggle: () => void;
 }) {
-  const peopleWord = group.count === 1 ? "1 check-in" : `${group.count} check-ins`;
+  const mini = group.pointKind === "beach" ? "/ilustracoes/mini-point-praia.svg" : "/ilustracoes/mini-point-arena.svg";
+  const place = group.pointKind === "arena" ? "na" : "no";
   return (
-    <div className="card p-3.5">
-      <button type="button" className="w-full text-left" onClick={onToggle} aria-expanded={open}>
-        <p className="text-body">
-          {peopleWord} hoje no {group.pointName}.
-        </p>
-        <p className="mt-1 text-caption text-tinta-600">{open ? "Ocultar quem foi" : "Ver quem fez check-in"}</p>
+    <div className="card px-3 py-2.5">
+      <button
+        type="button"
+        className="flex w-full items-center gap-3 text-left"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-label={`${group.count} check-ins hoje ${place} ${group.pointName}`}
+      >
+        <Image src={mini} alt="" width={44} height={44} unoptimized />
+        <span className="min-w-0 flex-1 text-[16px] leading-5 font-semibold">{group.pointName}</span>
+        <span className="inline-flex h-8 items-center gap-1 rounded-full border-2 border-tinta-900 bg-areia-100 px-2 text-small font-bold">
+          <Users size={16} strokeWidth={2.25} aria-hidden="true" />
+          {group.count}
+        </span>
+        {open ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
       </button>
       {open ? (
-        <ul className="mt-2">
+        <ul className="mt-2 border-t border-areia-200 pt-1">
           {group.people.map((person) => (
-            <li key={person.id} className="flex justify-between gap-3 text-small text-tinta-900">
-              <span>{person.name}</span>
-              <span className="text-tinta-600">{person.at ? hourLabel(person.at) : ""}</span>
+            <li key={person.id} className="flex items-center gap-2 py-1.5">
+              <LevelAvatar doll={person.doll} xp={0} size={36} />
+              <span className="min-w-0 flex-1 text-small font-semibold">{person.name}</span>
+              <span className="inline-flex items-center gap-1 text-caption text-tinta-600">
+                <Clock size={14} strokeWidth={2.25} aria-hidden="true" />
+                {person.at ? hourLabel(person.at) : ""}
+              </span>
             </li>
           ))}
         </ul>
@@ -233,3 +250,27 @@ function PointCheckInCard({
     </div>
   );
 }
+
+function PlayRow({ play }: { play: PlayCard }) {
+  const point = getPoint(play.pointId);
+  const place = point?.kind === "arena" ? "na" : "no";
+  const playWord = play.count === 1 ? "1 play" : `${play.count} plays`;
+  return (
+    <div className="card flex items-center gap-3 px-3 py-2.5" aria-label={`${play.name}, ${playWord} ${place} ${point?.name ?? "point"}`}>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-tinta-900 bg-mar-50">
+        <Image src="/icones/raquete.svg" alt="" width={24} height={24} unoptimized />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] leading-5 font-semibold">{play.name}</span>
+        <span className="mt-0.5 flex items-center gap-1 text-caption text-tinta-600">
+          <MapPin size={14} strokeWidth={2.25} aria-hidden="true" />
+          <span>{point?.name ?? "Point"}</span>
+        </span>
+      </span>
+      <span className="shrink-0 rounded-full border-2 border-mar-700 bg-branco px-2 py-1 text-caption font-bold text-mar-700">
+        {playWord}
+      </span>
+    </div>
+  );
+}
+

@@ -13,6 +13,7 @@ export type FeedPerson = {
 export type PointCheckInGroup = {
   pointId: string;
   pointName: string;
+  pointKind: "beach" | "arena";
   count: number;
   people: FeedPerson[];
 };
@@ -63,7 +64,7 @@ export function groupTodayCheckIns(
       .filter((row) => row.pointId === point.id && saoPauloDay(row.createdAt) === today)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     const people: FeedPerson[] = rows.map((row) => ({ ...personOf(profiles, row.playerId), at: row.createdAt, id: row.id }));
-    return { pointId: point.id, pointName: point.name, count: rows.length, people };
+    return { pointId: point.id, pointName: point.name, pointKind: point.kind, count: rows.length, people };
   }).filter((group) => group.count > 0);
 }
 
