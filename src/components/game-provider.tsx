@@ -20,6 +20,7 @@ import { browserSupabase } from "@/lib/supabase-browser";
 import { loadSocialFromSupabase } from "@/lib/social-load";
 import { emptySocialState, missingRelation } from "@/lib/social-remote";
 import { SESSION_EXPIRED_MESSAGE, missingOptionalSchema, withSavedProfile } from "@/lib/profile-save";
+import { readStoredAvatar, writeStoredAvatar } from "@/lib/avatar-modular";
 import type { CommunityStats } from "@/lib/community";
 
 const KEY = "bpp-social-v1";
@@ -69,7 +70,7 @@ type GameApi = {
   community: CommunityStats | null;
   communityNote: string | null;
   nickFree: (apelido: string) => boolean;
-  saveProfile: (apelido: string, doll: DollId) => Promise<void>;
+  saveProfile: (apelido: string, doll: DollId, avatar?: string) => Promise<void>;
   savePrivate: (fields: PrivateProfile) => Promise<void>;
   setFavorite: (pointId: string | null) => Promise<void>;
   sendRequest: (apelido: string) => Promise<"sent" | "missing" | "already" | "self">;
@@ -115,6 +116,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const supabase = browserSupabase();
     if (!supabase) return;
     const next = await loadSocialFromSupabase(supabase, userId);
+    const storedAvatar = readStoredAvatar(userId);
+    if (storedAvatar) {
+      next.profiles = next.profiles.map((profile) =>
+        profile.id === userId && !profile.avatar?.startsWith("m1.") ? { ...profile, avatar: storedAvatar } : profile,
+      );
+    }
     const priv = await supabase.from("profile_private").select("birth_date,gender,play_category,dominant_hand,court_preference").eq("user_id", userId).maybeSingle();
     if (!priv.error && priv.data) {
       next.minePrivate = {
@@ -229,16 +236,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     reload: async () => {
       if (remoteMode && meId) await reloadRemote(meId);
     },
-    saveProfile: async (apelido, doll) => {
+    saveProfile: async (apelido, doll, avatar) => {
       if (!meId) throw new Error(SESSION_EXPIRED_MESSAGE);
-      const profile = { id: meId, apelido, name: apelido, doll };
+      const encoded = avatar || doll;
+      writeStoredAvatar(meId, encoded);
+      const profile = { id: meId, apelido, name: apelido, doll, avatar: encoded };
       if (remoteMode) {
         const supabase = browserSupabase();
         if (!supabase) throw new Error(SESSION_EXPIRED_MESSAGE);
-        const payload = { user_id: meId, apelido, doll };
+        const payload = { user_id: meId, apelido, doll, avatar_id: encoded };
         let { error } = await supabase.from("profiles").upsert(payload);
         if (error && missingOptionalSchema(error)) {
-          ({ error } = await supabase.from("profiles").upsert(payload));
+          ({ error } = await supabase.from("profiles").upsert({ user_id: meId, apelido, doll }));
         }
         if (error) throw error;
         update((current) => ({ ...current, profiles: withSavedProfile(current.profiles, profile) }));
@@ -249,9 +258,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
         }
         update((current) => ({
           ...current,
-          profiles: current.profiles.some((item) => item.id === meId)
-            ? current.profiles
-            : withSavedProfile(current.profiles, profile),
+          profiles: withSavedProfile(
+            current.profiles.some((item) => item.id === meId) ? current.profiles : withSavedProfile(current.profiles, profile),
+            profile,
+          ),
         }));
         return;
       }

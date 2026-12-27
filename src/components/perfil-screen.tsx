@@ -3,6 +3,9 @@
 import { Lock, Settings, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { AvatarBuilder } from "@/components/avatar-builder";
+import { dollFromAvatar, encodeAvatarConfig, resolveAvatarConfig, type AvatarConfig } from "@/lib/avatar-modular";
 import { AppShell } from "@/components/app-shell";
 import { useClientNow } from "@/components/use-client-now";
 import { useGame } from "@/components/game-provider";
@@ -16,6 +19,9 @@ export function PerfilScreen() {
   const game = useGame();
   const now = useClientNow();
   const me = game.meId ? profileById(game.state, game.meId) : undefined;
+  const [editing, setEditing] = useState(false);
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(null);
+  const [avatarNote, setAvatarNote] = useState<string | null>(null);
   if (!me || !game.meId) {
     return (
       <AppShell>
@@ -93,11 +99,43 @@ export function PerfilScreen() {
           </Link>
         </div>
         <div className="mt-4 flex flex-col items-center text-center">
-          <LevelAvatar doll={me.doll} xp={xp} size={160} />
+          <LevelAvatar doll={me.doll} avatar={me.avatar} xp={xp} size={160} />
           <div className="-mt-3">
             <LevelPill xp={xp} />
           </div>
           <h1 className="mt-3 text-[26px] leading-8 font-bold">@{me.apelido}</h1>
+          <button
+            type="button"
+            className="lnk mt-1"
+            onClick={() => {
+              setAvatar(resolveAvatarConfig(me.avatar, me.doll));
+              setEditing((open) => !open);
+              setAvatarNote(null);
+            }}
+          >
+            {editing ? "Fechar personagem" : "Editar personagem"}
+          </button>
+          {editing && avatar ? (
+            <div className="mt-2 w-full text-left">
+              <AvatarBuilder value={avatar} onChange={setAvatar} />
+              <button
+                type="button"
+                className="btn p mt-3"
+                onClick={() => {
+                  void game
+                    .saveProfile(me.apelido, dollFromAvatar(avatar), encodeAvatarConfig(avatar))
+                    .then(() => {
+                      setAvatarNote("Personagem salvo.");
+                      setEditing(false);
+                    })
+                    .catch(() => setAvatarNote("Não deu pra salvar o personagem."));
+                }}
+              >
+                Salvar personagem
+              </button>
+              {avatarNote ? <p className="mt-2 text-small text-tinta-700">{avatarNote}</p> : null}
+            </div>
+          ) : null}
           <p className="text-small text-tinta-700">
             {me.name}
             {names.length > 0 ? ` · joga ${names.join(" e ")}` : ""}

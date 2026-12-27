@@ -94,7 +94,7 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
       {notice ? <p className="mt-2 text-small text-tinta-700">{notice}</p> : null}
       {found && notice === "pedido enviado" ? (
         <div className="prs">
-          <LevelAvatar doll={found.doll} xp={playerXp(game.state, found.id)} size={52} />
+          <LevelAvatar doll={found.doll} avatar={found.avatar} xp={playerXp(game.state, found.id)} size={52} />
           <span className="nm">{found.name}</span>
         </div>
       ) : null}
@@ -135,7 +135,7 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
                   const level = levelForXp(xp).current;
                   return (
                     <div key={row.id} className="prs">
-                      <LevelAvatar doll={person.doll} xp={xp} size={52} />
+                      <LevelAvatar doll={person.doll} avatar={person.avatar} xp={xp} size={52} />
                       <span>
                         <span className="nm block">{person.name}</span>
                         <span className="sb2">
@@ -163,7 +163,7 @@ export function AmigosScreen({ empty = false }: { empty?: boolean }) {
               const hour = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", hourCycle: "h23" }).format(new Date(row.at));
               return (
                 <div key={`${row.playerId}-${row.kind}`} className="prs">
-                  <LevelAvatar doll={person.doll} xp={playerXp(game.state, person.id)} size={52} />
+                  <LevelAvatar doll={person.doll} avatar={person.avatar} xp={playerXp(game.state, person.id)} size={52} />
                   <span>
                     <span className="nm">
                       {person.name}

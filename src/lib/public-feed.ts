@@ -29,20 +29,24 @@ function dollOf(value: string): DollId {
 
 export async function loadPublicFeed(supabase: SupabaseClient): Promise<PublicFeedData> {
   const [profiles, checks, matches] = await Promise.all([
-    supabase.from("profiles").select("user_id,apelido,doll"),
+    supabase.from("profiles").select("user_id,apelido,doll,avatar_id"),
     supabase.from("check_ins").select("id,user_id,point_id,created_at"),
     supabase.from("matches").select("id,point_id,us_ids,them_ids,status,created_at").eq("status", "confirmed"),
   ]);
-  if (profiles.error) throw profiles.error;
+  const profileRows = profiles.error
+    ? await supabase.from("profiles").select("user_id,apelido,doll")
+    : profiles;
+  if (profileRows.error) throw profileRows.error;
   if (checks.error) throw checks.error;
   if (matches.error && !missingRelation(matches.error)) throw matches.error;
 
   return {
-    profiles: (profiles.data ?? []).map((row) => ({
+    profiles: (profileRows.data ?? []).map((row) => ({
       id: row.user_id as string,
       apelido: row.apelido as string,
       name: row.apelido as string,
       doll: dollOf(String(row.doll)),
+      avatar: ("avatar_id" in row && row.avatar_id ? String(row.avatar_id) : String(row.doll)),
     })),
     checkIns: (checks.data ?? []).map((row) => ({
       id: row.id as string,

@@ -3,7 +3,8 @@
    Usa também componentes-entrega2.css (nav, btn.g/off, lnk, field, tip, okrow, alert, rad...). */
 /* avatar com borda de nível: bust PNG 128 em 80% da caixa; borda SVG 180/160 = 112,5% */
 .lv{position:relative;width:var(--d);height:var(--d);flex:none;display:inline-block}
-.lv .b{position:absolute;left:10%;top:10%;width:80%;height:80%;border-radius:50%;display:block}
+.lv .b{position:absolute;left:10%;top:10%;width:80%;height:80%;border-radius:50%;display:block;overflow:hidden}
+.lv .b svg{width:100%;height:100%;display:block}
 .lv .r{position:absolute;left:-6.25%;top:-6.25%;width:112.5%;height:112.5%;display:block}
 .lvp{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;background:var(--color-tinta-900);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
 .lvt{font-size:14px;line-height:18px;font-weight:600;color:var(--color-tinta-700)}

@@ -110,7 +110,7 @@ export function RankingScreen() {
                 return (
                   <div key={row.playerId} className="pod">
                     {place === 1 ? <Crown size={18} aria-hidden="true" /> : <span className="h-[18px]" />}
-                    <LevelAvatar doll={person.doll} xp={playerXp(game.state, person.id)} size={avatar} />
+                    <LevelAvatar doll={person.doll} avatar={person.avatar} xp={playerXp(game.state, person.id)} size={avatar} />
                     <p className="nm">{person.id === me ? "Você" : person.name}</p>
                     <p className="pp">{row.points} pts</p>
                     <div className="blk" style={{ height, background: "var(--color-sol-200)" }}>
@@ -131,7 +131,7 @@ export function RankingScreen() {
                 return (
                   <div key={row.playerId} className="rk" style={mineRow && scope === "amigos" ? { background: "var(--color-mar-50)" } : undefined}>
                     <span className="pos">{row.position}º</span>
-                    <LevelAvatar doll={person.doll} xp={playerXp(game.state, person.id)} size={44} />
+                    <LevelAvatar doll={person.doll} avatar={person.avatar} xp={playerXp(game.state, person.id)} size={44} />
                     <span>
                       <span className="nm block">{mineRow ? "Você" : person.name}</span>
                       <span className="text-caption text-tinta-700">

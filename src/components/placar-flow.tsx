@@ -72,8 +72,8 @@ export function PlacarRegistrarScreen() {
           <div className="team eu">
             <p className="tl">Sua dupla</p>
             <div className="ps">
-              {me ? <LevelAvatar doll={profileById(game.state, me)?.doll ?? "rafa"} xp={playerXp(game.state, me)} size={52} /> : null}
-              {partner ? <LevelAvatar doll={profileById(game.state, partner)?.doll ?? "lu"} xp={playerXp(game.state, partner)} size={52} /> : <span className="add">+</span>}
+              {me ? <LevelAvatar doll={profileById(game.state, me)?.doll ?? "rafa"} avatar={profileById(game.state, me)?.avatar} xp={playerXp(game.state, me)} size={52} /> : null}
+              {partner ? <LevelAvatar doll={profileById(game.state, partner)?.doll ?? "lu"} avatar={profileById(game.state, partner)?.avatar} xp={playerXp(game.state, partner)} size={52} /> : <span className="add">+</span>}
             </div>
             <p className="pn">{profileById(game.state, partner)?.name ?? "parceiro"}</p>
           </div>
@@ -81,8 +81,8 @@ export function PlacarRegistrarScreen() {
           <div className="team">
             <p className="tl">Adversários</p>
             <div className="ps">
-              {a ? <LevelAvatar doll={profileById(game.state, a)?.doll ?? "biel"} xp={playerXp(game.state, a)} size={52} /> : <span className="add">+</span>}
-              {b ? <LevelAvatar doll={profileById(game.state, b)?.doll ?? "lu"} xp={playerXp(game.state, b)} size={52} /> : <span className="add">+</span>}
+              {a ? <LevelAvatar doll={profileById(game.state, a)?.doll ?? "biel"} avatar={profileById(game.state, a)?.avatar} xp={playerXp(game.state, a)} size={52} /> : <span className="add">+</span>}
+              {b ? <LevelAvatar doll={profileById(game.state, b)?.doll ?? "lu"} avatar={profileById(game.state, b)?.avatar} xp={playerXp(game.state, b)} size={52} /> : <span className="add">+</span>}
             </div>
             <p className="pn">{[a, b].map((id) => profileById(game.state, id)?.name).filter(Boolean).join(" e ") || "escolha"}</p>
           </div>

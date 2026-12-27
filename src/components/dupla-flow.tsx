@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useGame } from "@/components/game-provider";
+import { AvatarModular } from "@/components/avatar-modular";
 import { LevelAvatar, playerXp } from "@/components/social-ui";
 import { profileById, type SocialMatch, type SocialProfile } from "@/lib/demo-world";
 import {
@@ -110,7 +111,7 @@ export function DuplaEscolherScreen() {
         const on = picked === friend.id;
         return (
           <button key={friend.id} type="button" className={`pick w-full text-left ${on ? "on" : ""}`} onClick={() => setPicked(friend.id)}>
-            <LevelAvatar doll={friend.doll} xp={playerXp(game.state, friend.id)} size={52} />
+            <LevelAvatar doll={friend.doll} avatar={friend.avatar} xp={playerXp(game.state, friend.id)} size={52} />
             <span>
               <span className="nm block">{friend.name}</span>
               <span className={`jj ${record.games ? "" : "z"}`}>
@@ -257,7 +258,9 @@ function PlayerCard({ person, who, mine = false }: { person: SocialProfile; who:
     <article className="pc2">
       <div className="art">
         <Image className="bg" src="/ilustracoes/cena-praia-sol.svg" alt="" width={171} height={108} unoptimized />
-        <Image className="body" src={`/avatares/${person.doll}-corpo-256.png`} alt="" width={104} height={104} unoptimized />
+        <span className="body">
+          <AvatarModular doll={person.doll} avatar={person.avatar} size={104} />
+        </span>
       </div>
       <div className={`band ${mine ? "eu" : "pa"}`}>{who}</div>
       <div className="bd">
@@ -298,8 +301,12 @@ export function DuplaConfirmarScreen() {
         <>
           <div className="duoart card mt-4">
             <Image className="bg" src="/ilustracoes/cena-praia-sol.svg" alt="" width={390} height={150} unoptimized />
-            <Image className="body" src={`/avatares/${me.doll}-corpo-256.png`} alt="" width={140} height={140} unoptimized style={{ left: 40 }} />
-            <Image className="body" src={`/avatares/${partner.doll}-corpo-256.png`} alt="" width={140} height={140} unoptimized style={{ right: 40 }} />
+            <span className="body" style={{ left: 40 }}>
+              <AvatarModular doll={me.doll} avatar={me.avatar} size={140} />
+            </span>
+            <span className="body" style={{ right: 40 }}>
+              <AvatarModular doll={partner.doll} avatar={partner.avatar} size={140} />
+            </span>
           </div>
           <h1 className="mt-3 text-center text-[26px] leading-8 font-bold">
             {me.name} + {partner.name}

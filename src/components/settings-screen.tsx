@@ -7,7 +7,9 @@ import { FlowFrame, FlowNav } from "@/components/flow-nav";
 import { PrivateFields } from "@/components/private-fields";
 import { useGame } from "@/components/game-provider";
 import { usePlaySession } from "@/components/play-session";
-import { DOLLS, EMPTY_PRIVATE, profileById, type DollId, type PrivateProfile } from "@/lib/demo-world";
+import { EMPTY_PRIVATE, profileById, type PrivateProfile } from "@/lib/demo-world";
+import { AvatarBuilder } from "@/components/avatar-builder";
+import { dollFromAvatar, encodeAvatarConfig, resolveAvatarConfig, type AvatarConfig } from "@/lib/avatar-modular";
 import { nicknameProblem, SKILL_LABEL, SKILLS, type Skill, type SkillLevel } from "@/lib/game";
 import { POINTS } from "@/lib/points";
 
@@ -18,7 +20,7 @@ export function SettingsScreen() {
   const me = game.meId ? profileById(game.state, game.meId) : undefined;
   const assessment = game.state.assessments.find((row) => row.playerId === game.meId);
   const [apelido, setApelido] = useState(me?.apelido ?? "");
-  const [doll, setDoll] = useState<DollId>(me?.doll ?? "rafa");
+  const [avatar, setAvatar] = useState<AvatarConfig>(() => resolveAvatarConfig(me?.avatar, me?.doll));
   const [skills, setSkills] = useState<Record<Skill, SkillLevel>>(
     assessment?.skills ?? { saque: 2, defesa: 2, rede: 2, resistencia: 2 },
   );
@@ -44,14 +46,8 @@ export function SettingsScreen() {
         <span>Apelido</span>
         <input className="in w-full" value={apelido} onChange={(event) => setApelido(event.target.value.toLowerCase())} />
       </label>
-      <h2 className="s mt-5">Boneco</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {DOLLS.map((item) => (
-          <button key={item.id} type="button" className={`chip ${doll === item.id ? "bg-tinta-900 text-white" : ""}`} onClick={() => setDoll(item.id)}>
-            {item.name}
-          </button>
-        ))}
-      </div>
+      <h2 className="s mt-5">Personagem</h2>
+      <AvatarBuilder value={avatar} onChange={setAvatar} />
       <h2 className="s mt-5">Autoavaliação</h2>
       <p className="text-caption text-tinta-600">Não entra em pontos nem no ranking.</p>
       {SKILLS.map((skill) => (
@@ -96,7 +92,7 @@ export function SettingsScreen() {
             return;
           }
           void game
-            .saveProfile(apelido, doll)
+            .saveProfile(apelido, dollFromAvatar(avatar), encodeAvatarConfig(avatar))
             .then(() => game.savePrivate(priv))
             .then(() => {
               game.saveSkills(skills, assessment?.estilo ?? "");

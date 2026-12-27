@@ -1,14 +1,15 @@
 "use client";
 
 import { AtSign, CircleCheck, LoaderCircle } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FlowFrame } from "@/components/flow-nav";
 import { useGame } from "@/components/game-provider";
 import { usePlaySession } from "@/components/play-session";
-import { DOLLS, EMPTY_PRIVATE, type DollId, type PrivateProfile } from "@/lib/demo-world";
+import { EMPTY_PRIVATE, type PrivateProfile } from "@/lib/demo-world";
+import { AvatarBuilder } from "@/components/avatar-builder";
+import { DEFAULT_AVATAR, dollFromAvatar, encodeAvatarConfig, type AvatarConfig } from "@/lib/avatar-modular";
 import { nicknameProblem, nicknameSuggestions } from "@/lib/game";
 import { PrivateFields } from "@/components/private-fields";
 import { SESSION_EXPIRED_MESSAGE, profileSaveMessage } from "@/lib/profile-save";
@@ -18,7 +19,7 @@ export function PrimeiroAcessoScreen() {
   const session = usePlaySession();
   const router = useRouter();
   const [apelido, setApelido] = useState("");
-  const [doll, setDoll] = useState<DollId>(DOLLS[0].id);
+  const [avatar, setAvatar] = useState<AvatarConfig>(DEFAULT_AVATAR);
   const [checked, setChecked] = useState<string | null>(null);
   const [priv, setPriv] = useState<PrivateProfile>(EMPTY_PRIVATE);
   const [showOptional, setShowOptional] = useState(false);
@@ -42,7 +43,7 @@ export function PrimeiroAcessoScreen() {
   const problem = phase === "invalid" ? issue : phase === "taken" ? `@${apelido} já existe. Que tal um destes?` : null;
 
   const suggestions = phase === "taken" ? nicknameSuggestions(apelido, game.nickFree) : [];
-  const ready = phase === "free" && Boolean(doll) && !saving;
+  const ready = phase === "free" && !saving;
   const label = saving ? "Salvando..." : !apelido || phase !== "free" ? "Escolha um apelido livre" : "Bora jogar!";
   const blockedReason =
     saving || ready
@@ -64,7 +65,7 @@ export function PrimeiroAcessoScreen() {
     }
     setSaving(true);
     try {
-      await game.saveProfile(apelido, doll);
+      await game.saveProfile(apelido, dollFromAvatar(avatar), encodeAvatarConfig(avatar));
       try {
         await game.savePrivate(priv);
       } catch {
@@ -113,17 +114,9 @@ export function PrimeiroAcessoScreen() {
           </div>
         ) : null}
       </div>
-      <h2 className="s mt-6">Escolha seu boneco</h2>
+      <h2 className="s mt-6">Monte seu personagem</h2>
       <p className="text-caption text-tinta-600">dá pra trocar depois</p>
-      <div className="bng">
-        {DOLLS.map((item) => (
-          <button key={item.id} type="button" className={`bn ${doll === item.id ? "on" : ""}`} onClick={() => setDoll(item.id)}>
-            <Image src={`/avatares/${item.id}-busto-128.png`} alt="" width={112} height={112} unoptimized />
-            {item.name}
-            {doll === item.id ? <span className="ck">✓</span> : null}
-          </button>
-        ))}
-      </div>
+      <AvatarBuilder value={avatar} onChange={setAvatar} />
       <button type="button" className="lnk mt-4" onClick={() => setShowOptional((open) => !open)}>
         {showOptional ? "Esconder dados opcionais" : "Dados opcionais, se quiser"}
       </button>

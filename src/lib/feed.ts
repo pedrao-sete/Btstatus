@@ -7,6 +7,7 @@ export type FeedPerson = {
   apelido: string;
   name: string;
   doll: DollId;
+  avatar?: string;
   at?: string;
 };
 
@@ -43,6 +44,7 @@ function personOf(profiles: SocialProfile[], id: string): FeedPerson {
     apelido: profile?.apelido ?? "jogador",
     name: profile?.name || profile?.apelido || "Jogador",
     doll: profile?.doll ?? "rafa",
+    avatar: profile?.avatar ?? profile?.doll ?? "rafa",
   };
 }
 

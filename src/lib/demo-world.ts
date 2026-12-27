@@ -16,6 +16,8 @@ export type SocialProfile = {
   apelido: string;
   name: string;
   doll: DollId;
+  /** Encoded modular avatar (`m1...`) or a legacy doll id. */
+  avatar?: string;
 };
 
 /** Own private answers. Never attach these to another player's public profile. */

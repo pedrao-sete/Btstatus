@@ -251,7 +251,7 @@ function PointCheckInCard({
         <ul className="mt-2 border-t border-areia-200 pt-1">
           {group.people.map((person) => (
             <li key={person.id} className="flex items-center gap-2 py-1.5">
-              <LevelAvatar doll={person.doll} xp={0} size={36} />
+              <LevelAvatar doll={person.doll} avatar={person.avatar} xp={0} size={36} />
               <span className="min-w-0 flex-1 text-small font-semibold">{person.name}</span>
               <span className="inline-flex items-center gap-1 text-caption text-tinta-600">
                 <Clock size={14} strokeWidth={2.25} aria-hidden="true" />

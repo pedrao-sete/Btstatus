@@ -2,16 +2,29 @@
 
 import { Star } from "lucide-react";
 import Image from "next/image";
+import { AvatarModular } from "@/components/avatar-modular";
 import { ACHIEVEMENTS } from "@/lib/game";
 import { levelForXp, sumXp } from "@/lib/game";
 import type { DollId, SocialState } from "@/lib/demo-world";
 import { useGame } from "@/components/game-provider";
 
-export function LevelAvatar({ doll, xp, size }: { doll: DollId; xp: number; size: number }) {
+export function LevelAvatar({
+  doll,
+  avatar,
+  xp,
+  size,
+}: {
+  doll: DollId;
+  avatar?: string | null;
+  xp: number;
+  size: number;
+}) {
   const level = levelForXp(xp).current.n;
   return (
     <span className="lv" style={{ ["--d" as string]: `${size}px` }}>
-      <Image className="b" src={`/avatares/${doll}-busto-128.png`} alt="" width={128} height={128} unoptimized />
+      <span className="b overflow-hidden rounded-full">
+        <AvatarModular doll={doll} avatar={avatar ?? doll} size={Math.round(size * 0.8)} />
+      </span>
       {size >= 44 ? (
         <Image className="r" src={`/bordas/borda-nivel-${level}.svg`} alt="" width={180} height={180} unoptimized />
       ) : null}
@@ -47,7 +60,12 @@ export function LevelSheet() {
         <div className="grab" />
         {levelUp && levelUp.kind === "level" ? (
           <>
-            <LevelAvatar doll={game.state.profiles.find((profile) => profile.id === game.meId)?.doll ?? "rafa"} xp={xp} size={160} />
+            <LevelAvatar
+              doll={game.state.profiles.find((profile) => profile.id === game.meId)?.doll ?? "rafa"}
+              avatar={game.state.profiles.find((profile) => profile.id === game.meId)?.avatar}
+              xp={xp}
+              size={160}
+            />
             <div className="mt-2">
               <LevelPill xp={xp} />
             </div>
