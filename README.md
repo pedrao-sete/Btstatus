@@ -40,9 +40,9 @@ Open-Meteo’s [terms](https://open-meteo.com/en/terms) allow the free API for n
 
 `/api/weather` asks for all four points in one request (`America/Sao_Paulo`). Rain is the hourly millimetres at the clock hour (mm/h), not the daily total. If the API fails or the payload is incomplete, the UI shows an error and a retry. It does not invent a temperature or a verdict.
 
-The labels and cutoffs live in `src/lib/verdict-rules.ts` so they can be edited in one place. The final level is the worst variable. Wind by itself never reaches “não recomendado” (above 35 km/h it stays “arriscado”). Cloud cover never goes past “bom”.
+The labels and cutoffs live in `src/lib/verdict-rules.ts` so they can be edited in one place. The final level is the worst variable. Wind by itself never reaches “não recomendado” (above 35 km/h it stays “jogável”). Cloud cover never goes past “bom”.
 
-| | ótimo pra play | bom pra play | arriscado | não recomendado |
+| | ótimo pra play | bom pra play | jogável | não recomendado |
 | --- | --- | --- | --- | --- |
 | Vento | ≤ 12 km/h | 13–20 | 21–35, and above 35 (capped) | — |
 | Chuva na hora | 0 mm/h | ≤ 0,2 | > 0,2 e < 1 | ≥ 1 |
@@ -57,7 +57,7 @@ The visible name, the document title, and the manifest `name` / `short_name` all
 
 ## Design
 
-The low-poly look is driven by `src/styles/tokens.css` (from the design delivery) and `src/styles/lowpoly.css`. Illustrations live in `public/ilustracoes/`. Band labels on screen are “ótimo pro play”, “bom pro play”, “arriscado”, and “não recomendado”. The scoring cutoffs stay in `src/lib/verdict-rules.ts`. The header logo is plain text from `APP_NAME`. Counts of players, friends, and points in the mockups are not seeded.
+The low-poly look is driven by `src/styles/tokens.css` (from the design delivery) and `src/styles/lowpoly.css`. Illustrations live in `public/ilustracoes/`. Band labels on screen are “ótimo pro play”, “bom pro play”, “jogável”, and “não recomendado”. The scoring cutoffs stay in `src/lib/verdict-rules.ts`. The header logo is plain text from `APP_NAME`. Counts of players, friends, and points in the mockups are not seeded.
 
 ## Map
 

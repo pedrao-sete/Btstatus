@@ -1,3 +1,4 @@
+import { BAND_LABEL } from "./band";
 import {
   VERDICT_RANK,
   verdictForSample,
@@ -231,7 +232,7 @@ export function renderForecast(input: {
     cloudCoverPercent: Math.round(playHour.cloudCoverPercent),
     verdict: {
       level: result.level,
-      label: result.label,
+      label: result.level === "arriscado" ? BAND_LABEL.arriscado : result.label,
       summary,
       bestWindowLabel: windowLabel,
     },

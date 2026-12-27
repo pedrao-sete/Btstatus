@@ -35,6 +35,9 @@
   --color-arriscado-800: #6a4300;
   --color-arriscado-500: #f5a300;
   --color-arriscado-100: #ffe6a3;
+  --color-jogavel-800: var(--color-arriscado-800);
+  --color-jogavel-500: var(--color-arriscado-500);
+  --color-jogavel-100: var(--color-arriscado-100);
   --color-nao-700: #9b170f;
   --color-nao-500: #e8472f;
   --color-nao-100: #fde0dc;

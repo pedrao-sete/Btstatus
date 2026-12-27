@@ -29,6 +29,9 @@
   --color-arriscado-800: #6A4300;
   --color-arriscado-500: #F5A300;
   --color-arriscado-100: #FFE6A3;
+  --color-jogavel-800: var(--color-arriscado-800);
+  --color-jogavel-500: var(--color-arriscado-500);
+  --color-jogavel-100: var(--color-arriscado-100);
   --color-nao-700: #9B170F;
   --color-nao-500: #E8472F;
   --color-nao-100: #FDE0DC;
@@ -166,6 +169,10 @@
   --faixa-arriscado-bg: var(--color-arriscado-100);
   --faixa-arriscado-accent: var(--color-arriscado-500);
   --faixa-arriscado-pin: var(--color-arriscado-800);
+  --faixa-jogavel-fg: var(--faixa-arriscado-fg);
+  --faixa-jogavel-bg: var(--faixa-arriscado-bg);
+  --faixa-jogavel-accent: var(--faixa-arriscado-accent);
+  --faixa-jogavel-pin: var(--faixa-arriscado-pin);
   --faixa-nao-fg: var(--color-nao-700);
   --faixa-nao-bg: var(--color-nao-100);
   --faixa-nao-accent: var(--color-nao-500);
