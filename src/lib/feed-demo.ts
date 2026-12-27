@@ -2,7 +2,7 @@ import type { SocialProfile } from "./demo-world";
 import type { PublicCheckIn, PublicMatch } from "./public-feed";
 
 /** Turn this off to hide the example feed. Real Supabase rows always win when they exist. */
-export const ENABLE_FEED_DEMO_DATA = true;
+export const ENABLE_FEED_DEMO_DATA = false;
 
 export const FEED_DEMO_LABEL = "Dados de exemplo";
 

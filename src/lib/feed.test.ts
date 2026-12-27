@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { groupRecentPlays, groupTodayCheckIns } from "./feed";
-import { chooseFeedData, FEED_DEMO_LABEL, feedDemoData } from "./feed-demo";
+import { chooseFeedData, ENABLE_FEED_DEMO_DATA, FEED_DEMO_LABEL, feedDemoData } from "./feed-demo";
 
 const now = new Date("2026-12-19T18:00:00.000Z");
 const profiles = [
@@ -95,5 +95,9 @@ describe("feed demo data", () => {
     const off = chooseFeedData({ profiles: [], checkIns: [], matches: [] }, now, false);
     assert.equal(off.demo, false);
     assert.equal(off.checkIns.length, 0);
+    assert.equal(ENABLE_FEED_DEMO_DATA, false);
+    const byDefault = chooseFeedData({ profiles: [], checkIns: [], matches: [] }, now);
+    assert.equal(byDefault.demo, false);
+    assert.equal(byDefault.checkIns.length, 0);
   });
 });

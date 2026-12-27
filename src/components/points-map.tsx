@@ -71,7 +71,7 @@ export function PointsMap({
     const fitAll = () => {
       const bounds = new maplibregl.LngLatBounds();
       for (const point of pointsRef.current) bounds.extend([point.longitude, point.latitude]);
-      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 72, right: 56, bottom: 56, left: 72 }, maxZoom: 13.1, duration: 0 });
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 68, right: 48, bottom: 52, left: 56 }, maxZoom: 12.7, duration: 0 });
     };
 
     const paint = () => {
@@ -83,7 +83,7 @@ export function PointsMap({
           const xy = map.project([point.longitude, point.latitude]);
           return { id: point.id, point, x: xy.x, y: xy.y };
         }),
-        64,
+        78,
       );
       const width = map.getContainer().clientWidth;
       const height = map.getContainer().clientHeight;

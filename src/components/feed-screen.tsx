@@ -120,52 +120,66 @@ export function FeedScreen() {
           ) : null}
         </div>
 
-        {feedError && !chosen?.demo ? (
-          <section className="card mt-3 p-4">
-            <p className="text-body">{feedError}</p>
-            <Link className="btn p mt-3" href={checkInHref}>
-              Fazer check-in
-            </Link>
-          </section>
-        ) : null}
         {!feed ? <p className="mt-4 text-small text-tinta-600">Carregando a movimentação…</p> : null}
 
-        <h2 className="s mt-4">Check-ins de hoje</h2>
-        {chosen && !chosen.demo && !feedError && groups.length === 0 ? (
-          <section className="card mt-2 p-4">
-            <p className="text-body">Ainda ninguém deu check-in hoje. Seja o primeiro a abrir o dia.</p>
-            <Link className="btn p mt-3" href={checkInHref}>
+        {feedError && !chosen?.demo ? (
+          <section className="card mt-4 flex flex-col items-center px-4 py-5 text-center">
+            <p className="text-body">{feedError}</p>
+            <Link className="btn p mt-3 w-full" href={checkInHref}>
               Fazer check-in
+            </Link>
+            <Link className="btn s mt-2 w-full" href="/points">
+              Ver points
             </Link>
           </section>
         ) : null}
-        <ul className="mt-2 flex flex-col gap-2">
-          {groups.map((group) => (
-            <li key={group.pointId}>
-              <PointCheckInCard
-                group={group}
-                open={openPoint === group.pointId}
-                onToggle={() => setOpenPoint((current) => (current === group.pointId ? null : group.pointId))}
-              />
-            </li>
-          ))}
-        </ul>
 
-        <h2 className="s mt-4">Plays recentes</h2>
-        {chosen && !chosen.demo && !feedError && plays.length === 0 ? (
-          <p className="mt-2 text-small text-tinta-700">Ainda não há play confirmado pra mostrar.</p>
+        {chosen && !feedError && groups.length === 0 && plays.length === 0 ? (
+          <section className="card mt-4 flex flex-col items-center px-4 py-5 text-center">
+            <Image src="/ilustracoes/mini-point-praia.svg" alt="" width={56} height={56} unoptimized />
+            <p className="mt-2 text-body">Ainda sem check-in nem play hoje.</p>
+            <Link className="btn p mt-3 w-full" href={checkInHref}>
+              Fazer check-in
+            </Link>
+            <Link className="btn s mt-2 w-full" href="/points">
+              Ver points
+            </Link>
+          </section>
+        ) : chosen && !feedError ? (
+          <>
+            <h2 className="s mt-4">Check-ins de hoje</h2>
+            {chosen && !feedError && groups.length === 0 ? (
+              <p className="mt-2 text-small text-tinta-700">Nenhum check-in hoje.</p>
+            ) : null}
+            <ul className="mt-2 flex flex-col gap-2">
+              {groups.map((group) => (
+                <li key={group.pointId}>
+                  <PointCheckInCard
+                    group={group}
+                    open={openPoint === group.pointId}
+                    onToggle={() => setOpenPoint((current) => (current === group.pointId ? null : group.pointId))}
+                  />
+                </li>
+              ))}
+            </ul>
+
+            <h2 className="s mt-4">Plays recentes</h2>
+            {chosen && !feedError && plays.length === 0 ? (
+              <p className="mt-2 text-small text-tinta-700">Nenhum play confirmado ainda.</p>
+            ) : null}
+            <ul className="mt-2 flex flex-col gap-2">
+              {plays.map((play) => (
+                <li key={play.id}>
+                  <PlayRow play={play} />
+                </li>
+              ))}
+            </ul>
+
+            <Link className="btn p mt-5" href={checkInHref}>
+              Fazer check-in
+            </Link>
+          </>
         ) : null}
-        <ul className="mt-2 flex flex-col gap-2">
-          {plays.map((play) => (
-            <li key={play.id}>
-              <PlayRow play={play} />
-            </li>
-          ))}
-        </ul>
-
-        <Link className="btn p mt-5" href={checkInHref}>
-          Fazer check-in
-        </Link>
       </div>
     </AppShell>
   );

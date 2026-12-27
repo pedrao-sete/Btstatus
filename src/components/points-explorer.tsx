@@ -43,15 +43,15 @@ export function PointsExplorer() {
     <AppShell scroll={view === "lista"}>
       <div className={view === "mapa" ? "flex min-h-0 flex-1 flex-col" : "px-4 pt-4 pb-6"}>
         <div className={view === "mapa" ? "border-b-2 border-tinta-900 px-4 pt-4 pb-3" : ""}>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2">
             <h1 className="text-h1">Points</h1>
-            <Link href="/amigos" className="chip">
+            <Link href="/amigos" className="chip shrink-0">
               Amigos
             </Link>
-            <div className="flex h-12 rounded-[14px] border-[1.5px] border-borda-forte bg-areia-100 p-[3px]" role="group" aria-label="Visualização">
-              <ToggleButton active={view === "lista"} onClick={() => { setView("lista"); setSelectedId(null); }} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
-              <ToggleButton active={view === "mapa"} onClick={() => setView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />
-            </div>
+          </div>
+          <div className="mt-2 flex h-12 w-full rounded-[14px] border-[1.5px] border-borda-forte bg-areia-100 p-[3px]" role="group" aria-label="Visualização">
+            <ToggleButton active={view === "lista"} onClick={() => { setView("lista"); setSelectedId(null); }} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
+            <ToggleButton active={view === "mapa"} onClick={() => setView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />
           </div>
           <div className="mt-3.5 flex gap-2 overflow-x-auto" role="group" aria-label="Filtro">
             <FilterChip active={filter === "todos"} onClick={() => setFilter("todos")} label="Todos" />
@@ -198,7 +198,7 @@ function ToggleButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex h-full items-center gap-1.5 rounded-[11px] px-3.5 text-small ${active ? "bg-mar-700 text-white" : "text-tinta-600"}`}
+      className={`flex h-full flex-1 items-center justify-center gap-1.5 rounded-[11px] px-3 text-small ${active ? "bg-mar-700 text-white" : "text-tinta-600"}`}
     >
       {icon}
       {label}
