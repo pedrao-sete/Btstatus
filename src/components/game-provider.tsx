@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { devAuthEnabled } from "@/lib/auth-mode";
 import {
@@ -19,6 +19,7 @@ import { usePlaySession } from "@/components/play-session";
 import { browserSupabase } from "@/lib/supabase-browser";
 import { loadSocialFromSupabase } from "@/lib/social-load";
 import { emptySocialState, missingRelation } from "@/lib/social-remote";
+import { SESSION_EXPIRED_MESSAGE, missingOptionalSchema, withSavedProfile } from "@/lib/profile-save";
 import type { CommunityStats } from "@/lib/community";
 
 const KEY = "bpp-social-v1";
@@ -102,6 +103,7 @@ function materialize(stored: Stored): { stored: Stored; state: SocialState } {
 export function GameProvider({ children }: { children: ReactNode }) {
   const session = usePlaySession();
   const [stored, setStored] = useState<Stored>({});
+  const storedRef = useRef(stored);
   const [remote, setRemote] = useState<SocialState>(emptySocialState);
   const [ready, setReady] = useState(false);
   const [community, setCommunity] = useState<CommunityStats | null>(null);
@@ -144,12 +146,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
       });
       setCommunityNote(null);
     }
-    const refresh = await supabase.rpc("refresh_progress");
-    if (!refresh.error) {
-      const again = await loadSocialFromSupabase(supabase, userId);
-      again.minePrivate = next.minePrivate;
-      setRemote(again);
-      return;
+    try {
+      const refresh = await supabase.rpc("refresh_progress");
+      if (!refresh.error) {
+        const again = await loadSocialFromSupabase(supabase, userId);
+        again.minePrivate = next.minePrivate;
+        setRemote(again);
+        return;
+      }
+    } catch {
+      /* refresh_progress is optional until the migration is applied. */
     }
     setRemote(next);
   }
@@ -157,7 +163,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (remoteMode) return;
     const timer = window.setTimeout(() => {
-      setStored(readStored());
+      const next = readStored();
+      storedRef.current = next;
+      setStored(next);
       setReady(true);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -196,6 +204,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const meId = session.session?.id ?? null;
 
   function write(next: Stored) {
+    storedRef.current = next;
     setStored(next);
     if (typeof window !== "undefined") window.localStorage.setItem(KEY, JSON.stringify(next));
   }
@@ -205,7 +214,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setRemote((current) => mutator(current));
       return;
     }
-    const base = materialize(stored);
+    const base = materialize(storedRef.current);
     write({ state: mutator(base.state) });
   }
 
@@ -221,37 +230,66 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (remoteMode && meId) await reloadRemote(meId);
     },
     saveProfile: async (apelido, doll) => {
-      if (!meId) return;
+      if (!meId) throw new Error(SESSION_EXPIRED_MESSAGE);
+      const profile = { id: meId, apelido, name: apelido, doll };
       if (remoteMode) {
         const supabase = browserSupabase();
-        const { error } = await supabase!.from("profiles").upsert({ user_id: meId, apelido, doll });
+        if (!supabase) throw new Error(SESSION_EXPIRED_MESSAGE);
+        const payload = { user_id: meId, apelido, doll };
+        let { error } = await supabase.from("profiles").upsert(payload);
+        if (error && missingOptionalSchema(error)) {
+          ({ error } = await supabase.from("profiles").upsert(payload));
+        }
         if (error) throw error;
-        await reloadRemote(meId);
+        update((current) => ({ ...current, profiles: withSavedProfile(current.profiles, profile) }));
+        try {
+          await reloadRemote(meId);
+        } catch {
+          /* The profile row is already saved; a later read must not undo that. */
+        }
+        update((current) => ({
+          ...current,
+          profiles: current.profiles.some((item) => item.id === meId)
+            ? current.profiles
+            : withSavedProfile(current.profiles, profile),
+        }));
         return;
       }
-      update((current) => {
-        const profile = { id: meId, apelido, name: apelido, doll };
-        const profiles = current.profiles.some((item) => item.id === meId)
-          ? current.profiles.map((item) => (item.id === meId ? { ...item, ...profile, name: item.name || apelido } : item))
-          : [...current.profiles, profile];
-        return { ...current, profiles };
-      });
+      update((current) => ({ ...current, profiles: withSavedProfile(current.profiles, profile) }));
     },
     savePrivate: async (fields) => {
       if (!meId) return;
       if (remoteMode) {
-        const supabase = browserSupabase();
-        const { error } = await supabase!.from("profile_private").upsert({
-          user_id: meId,
-          birth_date: fields.birthDate,
-          gender: fields.gender,
-          play_category: fields.playCategory,
-          dominant_hand: fields.dominantHand,
-          court_preference: fields.courtPreference,
-        });
-        if (error && !missingRelation(error)) throw error;
-        if (!error) await reloadRemote(meId);
-        else update((current) => ({ ...current, minePrivate: fields }));
+        try {
+          const supabase = browserSupabase();
+          if (!supabase) {
+            update((current) => ({ ...current, minePrivate: fields }));
+            return;
+          }
+          const { error } = await supabase.from("profile_private").upsert({
+            user_id: meId,
+            birth_date: fields.birthDate,
+            gender: fields.gender,
+            play_category: fields.playCategory,
+            dominant_hand: fields.dominantHand,
+            court_preference: fields.courtPreference,
+          });
+          if (error && !missingRelation(error) && !missingOptionalSchema(error)) {
+            update((current) => ({ ...current, minePrivate: fields }));
+            return;
+          }
+          if (!error) {
+            try {
+              await reloadRemote(meId);
+            } catch {
+              update((current) => ({ ...current, minePrivate: fields }));
+            }
+            return;
+          }
+          update((current) => ({ ...current, minePrivate: fields }));
+        } catch {
+          update((current) => ({ ...current, minePrivate: fields }));
+        }
         return;
       }
       update((current) => ({ ...current, minePrivate: fields }));

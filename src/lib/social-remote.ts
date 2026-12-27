@@ -158,6 +158,8 @@ export function missingRelation(error: { code?: string; message?: string } | nul
   if (!error) return false;
   return (
     error.code === "42P01" ||
+    error.code === "42703" ||
+    error.code === "PGRST202" ||
     error.code === "PGRST205" ||
     error.code === "PGRST204" ||
     /does not exist|schema cache|could not find|column/i.test(error.message ?? "")
