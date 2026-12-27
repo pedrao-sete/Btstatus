@@ -141,7 +141,7 @@ export function PointsExplorer() {
               Amigos
             </Link>
           </div>
-          <div className="mt-2 flex h-12 w-full rounded-[14px] border-[1.5px] border-borda-forte bg-areia-100 p-[3px]" role="group" aria-label="Visualização">
+          <div className="mt-2 flex h-[54px] w-full rounded-[14px] border-[1.5px] border-borda-forte bg-areia-100 p-[3px]" role="group" aria-label="Visualização">
             <ToggleButton active={view === "lista"} onClick={() => { setView("lista"); setSelectedId(null); }} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
             <ToggleButton active={view === "mapa"} onClick={() => setView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />
           </div>
@@ -173,7 +173,7 @@ export function PointsExplorer() {
               ) : (
                 <>
                   {gps.status === "denied" ? "GPS indisponível · perto de Santos · " : "perto de Santos · "}
-                  <button type="button" className="font-semibold text-mar-700 underline-offset-2 hover:underline" onClick={() => requestGps()}>
+                  <button type="button" className="inline-flex min-h-12 items-center font-semibold text-mar-700 underline-offset-2 hover:underline" onClick={() => requestGps()}>
                     usar meu GPS
                   </button>
                 </>
@@ -372,7 +372,7 @@ function ToggleButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex h-full flex-1 items-center justify-center gap-1.5 rounded-[11px] px-3 text-small ${active ? "bg-mar-700 text-white" : "text-tinta-600"}`}
+      className={`flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[11px] px-3 text-small ${active ? "bg-mar-700 text-white" : "text-tinta-600"}`}
     >
       {icon}
       {label}

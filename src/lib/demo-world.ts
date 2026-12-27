@@ -15,8 +15,8 @@ export type SocialProfile = {
   id: string;
   apelido: string;
   name: string;
-  doll: DollId;
-  /** Encoded modular avatar (`m1...`) or a legacy doll id. */
+  /** Legacy doll id, or the compact modular avatar string stored in profiles.doll. */
+  doll: DollId | string;
   avatar?: string;
 };
 

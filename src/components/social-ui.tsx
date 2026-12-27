@@ -14,7 +14,7 @@ export function LevelAvatar({
   xp,
   size,
 }: {
-  doll: DollId;
+  doll: DollId | string;
   avatar?: string | null;
   xp: number;
   size: number;

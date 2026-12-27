@@ -8,7 +8,13 @@
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   apelido text not null,
-  doll text not null check (doll in ('rafa', 'lu', 'carol', 'biel')),
+  doll text not null check (
+    char_length(doll) between 2 and 80
+    and (
+      doll in ('rafa', 'lu', 'carol', 'biel', 'bone-coral', 'viseira-azul', 'viseira-verde', 'viseira-amarela')
+      or doll like 'm1.%'
+    )
+  ),
   created_at timestamptz not null default now(),
   constraint profiles_apelido_shape check (apelido ~ '^[a-z0-9._]{3,20}$')
 );

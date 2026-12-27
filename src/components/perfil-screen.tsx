@@ -25,8 +25,10 @@ export function PerfilScreen() {
   if (!me || !game.meId) {
     return (
       <AppShell>
-        <div className="px-4 pt-6">
-          <p className="lead">Entre pra ver seu perfil.</p>
+        <div className="px-4 pt-4">
+          <Logo />
+          <h1 className="mt-3 text-h1">Perfil</h1>
+          <p className="lead mt-2">Entre pra ver seu perfil.</p>
           <Link className="btn p mt-4" href="/entrar?next=/perfil">
             Entrar
           </Link>

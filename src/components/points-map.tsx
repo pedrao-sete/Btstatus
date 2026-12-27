@@ -10,13 +10,19 @@ if (typeof window !== "undefined") {
 import { useEffect, useRef, useState } from "react";
 import { BandMark } from "@/components/band-ui";
 import { CANAL_MOUTHS, type Point } from "@/lib/points";
-import { spreadPins } from "@/lib/pin-spread";
 import style from "@/styles/map-style.json";
 import type { RenderedForecast } from "@/lib/weather";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-/** Extra right/bottom room so "Onde eu estou" and the hint never cover pins. */
-export const MAP_FIT_PADDING = { top: 72, right: 112, bottom: 96, left: 56 } as const;
+/** Extra room so the rain chip and "Onde eu estou" never cover pins. */
+export const MAP_FIT_PADDING = { top: 88, right: 112, bottom: 96, left: 56 } as const;
+
+function shortPinName(name: string): string {
+  if (name.startsWith("Família")) return "Família";
+  if (name.startsWith("Arena BTS")) return "Arena BTS";
+  const first = name.split(" ")[0] ?? name;
+  return first.length > 12 ? `${first.slice(0, 11)}…` : first;
+}
 
 type Overlay =
   | {
@@ -89,23 +95,15 @@ export function PointsMap({
       const currentPoints = pointsRef.current;
       const currentForecasts = forecastsRef.current;
       const regional = map.getZoom() < 11;
-      const projected = spreadPins(
-        currentPoints.map((point) => {
-          const xy = map.project([point.longitude, point.latitude]);
-          return { id: point.id, point, x: xy.x, y: xy.y };
-        }),
-        regional ? 18 : 78,
-      );
+      const projected = currentPoints.map((point) => {
+        const xy = map.project([point.longitude, point.latitude]);
+        return { id: point.id, point, x: xy.x, y: xy.y };
+      });
       const width = map.getContainer().clientWidth;
       const height = map.getContainer().clientHeight;
       const next: Overlay[] = [];
 
       for (const item of projected) {
-        const pinHalf = regional ? 16 : 36;
-        const rightReserve = 68;
-        const bottomReserve = 64;
-        item.x = Math.min(width - pinHalf - rightReserve, Math.max(regional ? 16 : 44, item.x));
-        item.y = Math.min(height - bottomReserve, Math.max(regional ? 20 : 56, item.y));
         const forecast = currentForecasts?.get(item.point.id);
         next.push({
           kind: "pin",
@@ -179,9 +177,9 @@ export function PointsMap({
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0 z-20">
         {overlays
           .filter((overlay) => overlay.kind === "canal")
           .map((overlay) => (
@@ -202,7 +200,10 @@ export function PointsMap({
                 type="button"
                 className="pointer-events-auto absolute"
                 style={{ left: overlay.x - 22, top: overlay.y - 22 }}
-                onClick={() => openCluster(overlay.ids)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  openCluster(overlay.ids);
+                }}
                 aria-label={`Agrupar ${overlay.label}`}
               >
                 <span className="cluster">{overlay.count}</span>
@@ -216,14 +217,38 @@ export function PointsMap({
             <button
               key={overlay.id}
               type="button"
-              className="pointer-events-auto absolute z-10"
-              style={{ left: overlay.x - (zoom < 11 ? 8 : 28), top: overlay.y - (zoom < 11 ? 8 : 52) }}
-              onClick={() => onSelect(overlay.id)}
+              className="pointer-events-auto absolute z-20 flex flex-col items-center"
+              style={{
+                left: overlay.x - (zoom < 11 ? 22 : 36),
+                top: overlay.y - (zoom < 11 ? 22 : 64),
+                width: zoom < 11 ? 44 : 72,
+                minHeight: 44,
+              }}
+              onClick={(event) => {
+                const rect = containerRef.current?.getBoundingClientRect();
+                if (!rect) {
+                  onSelect(overlay.id);
+                  return;
+                }
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                let bestId = overlay.id;
+                let bestDist = Number.POSITIVE_INFINITY;
+                for (const item of overlays) {
+                  if (item.kind !== "pin") continue;
+                  const dist = Math.hypot(item.x - x, item.y - y);
+                  if (dist < bestDist) {
+                    bestDist = dist;
+                    bestId = item.id;
+                  }
+                }
+                onSelect(bestId);
+              }}
               aria-pressed={selectedId === overlay.id}
               aria-label={overlay.name}
             >
               {zoom < 11 ? (
-                <span className={`block size-4 rounded-full border-[2.5px] border-tinta-900 bg-sol-400 ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`} />
+                <span className={`mt-[7px] block size-8 rounded-full border-[2.5px] border-tinta-900 bg-sol-400 ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`} />
               ) : (
                 <>
                   <span
@@ -237,6 +262,9 @@ export function PointsMap({
                   </span>
                   <span className="mx-auto mt-0.5 block h-2 w-1 rounded-b-sm bg-tinta-900" />
                   <span className="mx-auto block size-3 rounded-full border-[2.5px] border-tinta-900 bg-sol-400" />
+                  <span className="mt-0.5 max-w-[72px] truncate rounded-full border border-tinta-900 bg-branco px-1.5 text-center text-[11px] leading-4 font-bold text-tinta-900">
+                    {shortPinName(overlay.name)}
+                  </span>
                 </>
               )}
             </button>
@@ -244,7 +272,7 @@ export function PointsMap({
         })}
       </div>
 
-      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+      <div className="absolute top-3 right-3 z-30 flex flex-col gap-2">
         <button type="button" className="map-ctrl" aria-label="Aproximar" onClick={() => zoomBy(1)}>
           <Plus size={22} strokeWidth={2.25} />
         </button>
@@ -256,7 +284,7 @@ export function PointsMap({
         </button>
       </div>
 
-      {raining ? <p className="rainchip absolute top-3 left-3 z-10">chuva agora na orla</p> : null}
+      {raining ? <p className="rainchip pointer-events-none absolute top-3 left-3 z-30">chuva agora na orla</p> : null}
       {zoom < 13 ? (
         <p className="map-hint absolute bottom-3 left-3 z-10">arraste e dê zoom · toque num pin</p>
       ) : null}

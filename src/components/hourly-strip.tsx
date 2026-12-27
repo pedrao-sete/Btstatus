@@ -8,7 +8,7 @@ export function HourlyStrip({ hours }: { hours: RenderedHour[] }) {
   return (
     <div className="hours">
       {hours.map((hour) => (
-        <div key={hour.hourLabel} className={`h ${bandClass(hour.level)} ${hour.past ? "opacity-60" : ""}`}>
+        <div key={hour.hourLabel} className={`h ${bandClass(hour.level)} ${hour.past ? "past" : ""}`}>
           <span>{hour.hourLabel}</span>
           <ConditionIcon
             rainMmPerHour={hour.rainMmPerHour}

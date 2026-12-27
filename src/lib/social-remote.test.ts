@@ -41,10 +41,26 @@ describe("supabase social rows", () => {
       assessments: [],
     });
     assert.equal(state.profiles[0]?.apelido, "ana.bt");
+    assert.equal(state.profiles[0]?.avatar, "lu");
     assert.equal(state.friends[0]?.status, "accepted");
     assert.deepEqual(state.matches[0]?.sets, [{ us: 6, them: 4 }]);
     assert.equal(state.xp[0]?.amount, 10);
     assert.equal(state.unlocked[0]?.achievementId, "primeiro-check-in");
+  });
+
+  it("reads a modular avatar stored in profiles.doll", () => {
+    const encoded = "m1.h.2.2.0.1.1.1.2.2.1.0.2.0";
+    const state = socialStateFromRows({
+      profiles: [{ user_id: "u1", apelido: "ana.bt", doll: encoded }],
+      friendships: [],
+      matches: [],
+      sets: [],
+      xp: [],
+      achievements: [],
+      assessments: [],
+    });
+    assert.equal(state.profiles[0]?.doll, encoded);
+    assert.equal(state.profiles[0]?.avatar, encoded);
   });
 
   it("treats a missing table as a schema gap, not as empty success data", () => {

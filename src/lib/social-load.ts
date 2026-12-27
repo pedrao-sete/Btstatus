@@ -30,7 +30,7 @@ function verdictOf(value: string | null | undefined): SocialState["recentCheckIn
 
 export async function loadSocialFromSupabase(supabase: SupabaseClient, meId: string): Promise<SocialState> {
   const [profiles, friendships, matches, xp, achievements, assessments, checks, intents] = await Promise.all([
-    supabase.from("profiles").select("user_id,apelido,doll,favorite_point_id,avatar_id"),
+    supabase.from("profiles").select("user_id,apelido,doll,favorite_point_id"),
     supabase.from("friendships").select("id,from_id,to_id,status"),
     supabase.from("matches").select("id,point_id,format,us_ids,them_ids,recorded_by,status,created_at,expires_at,confirmed_by"),
     supabase.from("xp_ledger").select("id,user_id,amount,reason,point_id,source_id,created_at"),
@@ -40,16 +40,12 @@ export async function loadSocialFromSupabase(supabase: SupabaseClient, meId: str
     supabase.from("play_intents").select("id,user_id,point_id,starts_at"),
   ]);
 
-  let profileRows: { user_id: string; apelido: string; doll: string; favorite_point_id?: string | null; avatar_id?: string | null }[] =
-    (profiles.data ?? []) as { user_id: string; apelido: string; doll: string; favorite_point_id?: string | null; avatar_id?: string | null }[];
+  let profileRows: { user_id: string; apelido: string; doll: string; favorite_point_id?: string | null }[] =
+    (profiles.data ?? []) as { user_id: string; apelido: string; doll: string; favorite_point_id?: string | null }[];
   if (profiles.error && missingRelation(profiles.error)) {
-    const withoutAvatar = await supabase.from("profiles").select("user_id,apelido,doll,favorite_point_id");
-    if (!withoutAvatar.error) profileRows = withoutAvatar.data ?? [];
-    else {
-      const base = await supabase.from("profiles").select("user_id,apelido,doll");
-      if (base.error) throw base.error;
-      profileRows = base.data ?? [];
-    }
+    const base = await supabase.from("profiles").select("user_id,apelido,doll");
+    if (base.error) throw base.error;
+    profileRows = base.data ?? [];
   }
   if (profiles.error && !missingRelation(profiles.error)) throw profiles.error;
   if (friendships.error) throw friendships.error;

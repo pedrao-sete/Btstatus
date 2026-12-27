@@ -6,7 +6,7 @@ export type FeedPerson = {
   id: string;
   apelido: string;
   name: string;
-  doll: DollId;
+  doll: DollId | string;
   avatar?: string;
   at?: string;
 };

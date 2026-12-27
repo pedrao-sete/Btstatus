@@ -70,7 +70,7 @@ type GameApi = {
   community: CommunityStats | null;
   communityNote: string | null;
   nickFree: (apelido: string) => boolean;
-  saveProfile: (apelido: string, doll: DollId, avatar?: string) => Promise<void>;
+  saveProfile: (apelido: string, doll: DollId | string, avatar?: string) => Promise<void>;
   savePrivate: (fields: PrivateProfile) => Promise<void>;
   setFavorite: (pointId: string | null) => Promise<void>;
   sendRequest: (apelido: string) => Promise<"sent" | "missing" | "already" | "self">;
@@ -240,15 +240,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!meId) throw new Error(SESSION_EXPIRED_MESSAGE);
       const encoded = avatar || doll;
       writeStoredAvatar(meId, encoded);
-      const profile = { id: meId, apelido, name: apelido, doll, avatar: encoded };
+      const profile = { id: meId, apelido, name: apelido, doll: encoded, avatar: encoded };
       if (remoteMode) {
         const supabase = browserSupabase();
         if (!supabase) throw new Error(SESSION_EXPIRED_MESSAGE);
-        const payload = { user_id: meId, apelido, doll, avatar_id: encoded };
-        let { error } = await supabase.from("profiles").upsert(payload);
-        if (error && missingOptionalSchema(error)) {
-          ({ error } = await supabase.from("profiles").upsert({ user_id: meId, apelido, doll }));
-        }
+        const payload = { user_id: meId, apelido, doll: encoded };
+        const { error } = await supabase.from("profiles").upsert(payload);
         if (error) throw error;
         update((current) => ({ ...current, profiles: withSavedProfile(current.profiles, profile) }));
         try {

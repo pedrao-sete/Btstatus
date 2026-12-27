@@ -185,6 +185,7 @@
 .hours .h.bom { background: var(--faixa-bom-bg); color: var(--faixa-bom-fg); }
 .hours .h.arriscado { background: var(--faixa-arriscado-bg); color: var(--faixa-arriscado-fg); }
 .hours .h.nao { background: var(--faixa-nao-bg); color: var(--faixa-nao-fg); }
+.hours .h.past { border: 1.5px dashed var(--color-tinta-900); }
 
 .dhero {
   position: relative;

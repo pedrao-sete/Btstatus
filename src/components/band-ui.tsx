@@ -34,7 +34,7 @@ export function ConditionIcon({
   cloudCoverPercent: number;
   size?: number;
 }) {
-  const props = { size, strokeWidth: 2.25, "aria-hidden": true as const };
+  const props = { size, strokeWidth: 2.25, "aria-hidden": true as const, className: "ic" };
   if (rainMmPerHour >= 1) return <CloudRain {...props} />;
   if (rainMmPerHour > 0.2) return <CloudRain {...props} />;
   if (cloudCoverPercent > 70) return <Cloud {...props} />;

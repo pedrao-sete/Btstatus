@@ -42,8 +42,10 @@ export function RankingScreen() {
   if (!me) {
     return (
       <AppShell>
-        <div className="px-4 pt-6">
-          <p className="lead">Entre pra ver o ranking. Sem login, não há pontuação pra mostrar.</p>
+        <div className="px-4 pt-4">
+          <Logo />
+          <h1 className="mt-3 text-h1">Ranking da semana</h1>
+          <p className="lead mt-2">Entre pra ver o ranking. Sem login, não há pontuação pra mostrar.</p>
           <Link className="btn p mt-4" href="/entrar?next=/ranking">
             Entrar
           </Link>

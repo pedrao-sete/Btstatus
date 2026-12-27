@@ -94,9 +94,9 @@ export function PlacarRegistrarScreen() {
             </button>
           ))}
         </div>
-        <div className="mt-4 flex h-12 rounded-[14px] border-2 border-borda-forte p-1">
+        <div className="mt-4 flex rounded-[14px] border-2 border-borda-forte p-1">
           {(["one", "bestof3"] as const).map((item) => (
-            <button key={item} type="button" className={`flex-1 rounded-[10px] font-semibold ${format === item ? "bg-mar-700 text-white" : ""}`} onClick={() => setFormat(item)}>
+            <button key={item} type="button" className={`h-12 flex-1 rounded-[10px] font-semibold ${format === item ? "bg-mar-700 text-white" : ""}`} onClick={() => setFormat(item)}>
               {item === "one" ? "1 set" : "Melhor de 3 sets"}
             </button>
           ))}

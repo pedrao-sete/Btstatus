@@ -140,6 +140,7 @@ export function IntentWhenScreen() {
             <button key={item.hour} type="button" className={`slot ${bandClass(level)} ${hour === item.hour ? "on" : ""}`} onClick={() => setHour(item.hour)}>
               <span className="a">
                 {item.hour}h
+                <ConditionIcon rainMmPerHour={item.rainMmPerHour} cloudCoverPercent={item.cloudCoverPercent} size={18} />
               </span>
               <span className="b">{Math.round(item.temperatureC)}°</span>
             </button>

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { DollId, SocialProfile } from "./demo-world";
+import type { SocialProfile } from "./demo-world";
 import { missingRelation } from "./social-remote";
 
 export type PublicCheckIn = {
@@ -22,31 +22,27 @@ export type PublicFeedData = {
   matches: PublicMatch[];
 };
 
-function dollOf(value: string): DollId {
-  if (value === "rafa" || value === "lu" || value === "carol" || value === "biel") return value;
-  return "rafa";
+function dollOf(value: string): string {
+  return value || "rafa";
 }
 
 export async function loadPublicFeed(supabase: SupabaseClient): Promise<PublicFeedData> {
   const [profiles, checks, matches] = await Promise.all([
-    supabase.from("profiles").select("user_id,apelido,doll,avatar_id"),
+    supabase.from("profiles").select("user_id,apelido,doll"),
     supabase.from("check_ins").select("id,user_id,point_id,created_at"),
     supabase.from("matches").select("id,point_id,us_ids,them_ids,status,created_at").eq("status", "confirmed"),
   ]);
-  const profileRows = profiles.error
-    ? await supabase.from("profiles").select("user_id,apelido,doll")
-    : profiles;
-  if (profileRows.error) throw profileRows.error;
+  if (profiles.error) throw profiles.error;
   if (checks.error) throw checks.error;
   if (matches.error && !missingRelation(matches.error)) throw matches.error;
 
   return {
-    profiles: (profileRows.data ?? []).map((row) => ({
+    profiles: (profiles.data ?? []).map((row) => ({
       id: row.user_id as string,
       apelido: row.apelido as string,
       name: row.apelido as string,
       doll: dollOf(String(row.doll)),
-      avatar: ("avatar_id" in row && row.avatar_id ? String(row.avatar_id) : String(row.doll)),
+      avatar: String(row.doll),
     })),
     checkIns: (checks.data ?? []).map((row) => ({
       id: row.id as string,

@@ -1,7 +1,7 @@
-import { EMPTY_PRIVATE, type DollId, type SocialAssessment, type SocialMatch, type SocialProfile, type SocialState, type SocialXp } from "./demo-world";
+import { EMPTY_PRIVATE, type SocialAssessment, type SocialMatch, type SocialProfile, type SocialState, type SocialXp } from "./demo-world";
 import type { SkillLevel } from "./game";
 
-export type ProfileRow = { user_id: string; apelido: string; doll: string; avatar_id?: string | null };
+export type ProfileRow = { user_id: string; apelido: string; doll: string };
 export type FriendshipRow = { id: string; from_id: string; to_id: string; status: "pending" | "accepted" };
 export type MatchRow = {
   id: string;
@@ -44,9 +44,8 @@ export type DuoRow = {
 
 export type DuoInvite = DuoRow;
 
-function dollOf(value: string): DollId {
-  if (value === "rafa" || value === "lu" || value === "carol" || value === "biel") return value;
-  return "rafa";
+function dollOf(value: string): string {
+  return value || "rafa";
 }
 
 function levelOf(value: number): SkillLevel {
@@ -69,7 +68,7 @@ export function socialStateFromRows(input: {
     apelido: row.apelido,
     name: row.apelido,
     doll: dollOf(row.doll),
-    avatar: row.avatar_id || row.doll,
+    avatar: row.doll,
   }));
   const setsByMatch = new Map<string, SetRow[]>();
   for (const set of input.sets) {
