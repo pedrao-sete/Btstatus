@@ -213,42 +213,45 @@ export function PointsMap({
               </button>
             );
           }
+          const flipBalloon = zoom >= 11 && overlay.y < 84;
           return (
             <button
               key={overlay.id}
               type="button"
+              data-pin-id={overlay.id}
               className="pointer-events-auto absolute z-20 flex flex-col items-center"
               style={{
                 left: overlay.x - (zoom < 11 ? 22 : 36),
-                top: overlay.y - (zoom < 11 ? 22 : 64),
+                top: zoom < 11 ? overlay.y - 22 : flipBalloon ? overlay.y - 6 : overlay.y - 64,
                 width: zoom < 11 ? 44 : 72,
                 minHeight: 44,
               }}
               onClick={(event) => {
-                const rect = containerRef.current?.getBoundingClientRect();
-                if (!rect) {
-                  onSelect(overlay.id);
-                  return;
-                }
-                const x = event.clientX - rect.left;
-                const y = event.clientY - rect.top;
-                let bestId = overlay.id;
-                let bestDist = Number.POSITIVE_INFINITY;
-                for (const item of overlays) {
-                  if (item.kind !== "pin") continue;
-                  const dist = Math.hypot(item.x - x, item.y - y);
-                  if (dist < bestDist) {
-                    bestDist = dist;
-                    bestId = item.id;
-                  }
-                }
-                onSelect(bestId);
+                event.stopPropagation();
+                onSelect(overlay.id);
               }}
               aria-pressed={selectedId === overlay.id}
               aria-label={overlay.name}
             >
               {zoom < 11 ? (
                 <span className={`mt-[7px] block size-8 rounded-full border-[2.5px] border-tinta-900 bg-sol-400 ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`} />
+              ) : flipBalloon ? (
+                <>
+                  <span className="mx-auto block size-3 rounded-full border-[2.5px] border-tinta-900 bg-sol-400" />
+                  <span className="mx-auto mt-0.5 block h-2 w-1 rounded-t-sm bg-tinta-900" />
+                  <span
+                    className={`flex h-12 w-14 flex-col items-center justify-center rounded-2xl border-2 border-tinta-900 bg-branco text-[15px] leading-4 font-bold ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`}
+                    style={{ boxShadow: "var(--shadow-pin)" }}
+                  >
+                    <span className="flex items-center gap-0.5">
+                      {overlay.level ? <BandMark level={overlay.level} size={14} /> : null}
+                      {overlay.temperatureC === null ? "—" : `${overlay.temperatureC}°`}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 max-w-[72px] truncate rounded-full border border-tinta-900 bg-branco px-1.5 text-center text-[11px] leading-4 font-bold text-tinta-900">
+                    {shortPinName(overlay.name)}
+                  </span>
+                </>
               ) : (
                 <>
                   <span
