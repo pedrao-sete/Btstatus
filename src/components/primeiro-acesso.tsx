@@ -41,18 +41,20 @@ export function PrimeiroAcessoScreen() {
       <p className="lead">Seu apelido aparece pros amigos e no ranking.</p>
       <div className={`field mt-4 ${phase === "taken" || phase === "invalid" ? "err" : ""} ${phase === "free" ? "ok" : ""}`}>
         <label htmlFor="apelido">Apelido</label>
-        <span className="relative block">
-          <AtSign size={18} className="absolute top-4 left-3" aria-hidden="true" />
+        <span className="in w-full gap-2 focus-within:border-tinta-900">
+          <AtSign size={18} className="shrink-0 select-none" aria-hidden="true" />
           <input
             id="apelido"
-            className="in w-full pl-10"
+            className="min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-[17px] text-tinta-900 shadow-none outline-none focus:outline-none focus-visible:outline-none"
+            style={{ outline: "none", boxShadow: "none" }}
             value={apelido}
             autoCapitalize="none"
             autoCorrect="off"
+            spellCheck={false}
             onChange={(event) => setApelido(event.target.value.toLowerCase())}
           />
-          {phase === "checking" ? <LoaderCircle className="absolute top-4 right-3 animate-spin" size={20} aria-hidden="true" /> : null}
-          {phase === "free" ? <CircleCheck className="absolute top-4 right-3" size={20} color="var(--color-otimo-700)" aria-hidden="true" /> : null}
+          {phase === "checking" ? <LoaderCircle className="shrink-0 animate-spin" size={20} aria-hidden="true" /> : null}
+          {phase === "free" ? <CircleCheck className="shrink-0" size={20} color="var(--color-otimo-700)" aria-hidden="true" /> : null}
         </span>
         <p className="fine">3 a 20 caracteres: letras minúsculas, números, ponto e _</p>
         {phase === "free" ? <p className="help">@{apelido} tá livre</p> : null}
