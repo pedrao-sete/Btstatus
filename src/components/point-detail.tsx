@@ -4,6 +4,7 @@ import { ArrowLeft, Cloud, Droplets, Wind } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BandBadge } from "@/components/band-ui";
+import { CrowdWeather, useCrowdReports } from "@/components/crowd-weather";
 import { HourlyStrip } from "@/components/hourly-strip";
 import { WeatherError } from "@/components/weather-error";
 import { sceneSrc } from "@/lib/band";
@@ -13,6 +14,7 @@ import { formatMm } from "@/lib/weather";
 
 export function PointDetail({ point }: { point: Point }) {
   const { state, retry } = useWeather();
+  const crowd = useCrowdReports();
   const forecast =
     state.status === "ready" ? state.data.points.find((item) => item.id === point.id) : undefined;
   const place = point.kind === "arena" ? "arena" : "praia";
@@ -91,6 +93,8 @@ export function PointDetail({ point }: { point: Point }) {
                 <p className="text-body text-tinta-900">{forecast.verdict.summary}</p>
               )}
 
+              <CrowdWeather pointId={point.id} reports={crowd.reports} onReports={crowd.setReports} />
+
               <section>
                 <h2 className="text-h2">Por hora</h2>
                 <div className="mt-3">
@@ -98,6 +102,10 @@ export function PointDetail({ point }: { point: Point }) {
                 </div>
               </section>
             </>
+          ) : null}
+
+          {state.status !== "ready" || !forecast ? (
+            <CrowdWeather pointId={point.id} reports={crowd.reports} onReports={crowd.setReports} />
           ) : null}
 
           <section className="card p-4">

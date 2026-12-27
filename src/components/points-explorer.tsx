@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { BandBadge } from "@/components/band-ui";
+import { CrowdPill, useCrowdReports } from "@/components/crowd-weather";
 import { DayWeather } from "@/components/day-screen";
 import { WeatherError } from "@/components/weather-error";
 import { courtsLabel, kindLabel, placeLabel, pointCities, POINTS, type Point, type PointKind } from "@/lib/points";
@@ -25,7 +26,9 @@ import {
   showingLabel,
   type RadiusKm,
 } from "@/lib/points-radius";
+import { useClientNow } from "@/components/use-client-now";
 import { useWeather } from "@/lib/use-weather";
+import { summarizeReports } from "@/lib/weather-reports";
 import { formatMm, type RenderedForecast } from "@/lib/weather";
 
 const PointsMap = dynamic(() => import("@/components/points-map").then((mod) => mod.PointsMap), {
@@ -50,6 +53,8 @@ export function PointsExplorer() {
   const cities = useMemo(() => pointCities(), []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { state, retry } = useWeather();
+  const crowd = useCrowdReports();
+  const crowdNow = useClientNow();
 
   const requestGps = useCallback(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -217,6 +222,7 @@ export function PointsExplorer() {
                 <PointSheet
                   point={selected}
                   forecast={selectedForecast}
+                  crowd={crowdNow ? summarizeReports(crowd.reports, selected.id, crowdNow) : null}
                   distance={usingGps && selectedRanked ? formatPointDistance(selectedRanked.meters) : null}
                   onClose={() => setSelectedId(null)}
                 />
@@ -256,6 +262,7 @@ export function PointsExplorer() {
                           {point.courts ? (
                             <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p>
                           ) : null}
+                          <CrowdPill summary={crowdNow ? summarizeReports(crowd.reports, point.id, crowdNow) : null} />
                           {forecast ? (
                             <>
                               <div className="mt-2">
@@ -311,11 +318,13 @@ function EmptyRadius({ next, onExpand }: { next: RadiusKm; onExpand: () => void 
 function PointSheet({
   point,
   forecast,
+  crowd,
   distance,
   onClose,
 }: {
   point: Point;
   forecast: RenderedForecast | undefined;
+  crowd: ReturnType<typeof summarizeReports>;
   distance: string | null;
   onClose: () => void;
 }) {
@@ -336,6 +345,7 @@ function PointSheet({
           {forecast ? `${forecast.temperatureC}°` : "—"}
         </p>
       </div>
+      <CrowdPill summary={crowd} />
       {forecast ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <BandBadge level={forecast.verdict.level} />
