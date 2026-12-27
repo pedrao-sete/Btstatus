@@ -245,7 +245,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const supabase = browserSupabase();
         if (!supabase) throw new Error(SESSION_EXPIRED_MESSAGE);
         const payload = { user_id: meId, apelido, doll: encoded };
-        const { error } = await supabase.from("profiles").upsert(payload);
+        let { error } = await supabase.from("profiles").upsert(payload);
+        if (error && (error.code === "23514" || /profiles_doll_check/i.test(error.message ?? ""))) {
+          ({ error } = await supabase.from("profiles").upsert({ user_id: meId, apelido, doll }));
+        }
         if (error) throw error;
         update((current) => ({ ...current, profiles: withSavedProfile(current.profiles, profile) }));
         try {
