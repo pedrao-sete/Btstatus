@@ -9,7 +9,7 @@ import { AppShell } from "@/components/app-shell";
 import { BandBadge } from "@/components/band-ui";
 import { DayWeather } from "@/components/day-screen";
 import { WeatherError } from "@/components/weather-error";
-import { courtsLabel, kindLabel, POINTS, type Point, type PointKind } from "@/lib/points";
+import { courtsLabel, kindLabel, placeLabel, pointCities, POINTS, type Point, type PointKind } from "@/lib/points";
 import { useWeather } from "@/lib/use-weather";
 import { formatMm, type RenderedForecast } from "@/lib/weather";
 
@@ -24,12 +24,17 @@ type View = "lista" | "mapa";
 export function PointsExplorer() {
   const [view, setView] = useState<View>("lista");
   const [filter, setFilter] = useState<Filter>("todos");
+  const [city, setCity] = useState<Point["city"] | "todas">("todas");
+  const cities = useMemo(() => pointCities(), []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { state, retry } = useWeather();
 
   const points = useMemo(
-    () => POINTS.filter((point) => (filter === "todos" ? true : point.kind === filter)),
-    [filter],
+    () =>
+      POINTS.filter((point) => (filter === "todos" ? true : point.kind === filter)).filter((point) =>
+        city === "todas" ? true : point.city === city,
+      ),
+    [filter, city],
   );
   const forecasts =
     state.status === "ready" ? new Map(state.data.points.map((point) => [point.id, point])) : undefined;
@@ -57,6 +62,27 @@ export function PointsExplorer() {
             <FilterChip active={filter === "todos"} onClick={() => setFilter("todos")} label="Todos" />
             <FilterChip active={filter === "beach"} onClick={() => setFilter("beach")} label="Praia" />
             <FilterChip active={filter === "arena"} onClick={() => setFilter("arena")} label="Arena" />
+          </div>
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Cidade">
+            <FilterChip
+              active={city === "todas"}
+              onClick={() => {
+                setCity("todas");
+                setSelectedId(null);
+              }}
+              label="Todas"
+            />
+            {cities.map((item) => (
+              <FilterChip
+                key={item}
+                active={city === item}
+                onClick={() => {
+                  setCity(item);
+                  setSelectedId(null);
+                }}
+                label={item}
+              />
+            ))}
           </div>
         </div>
 
@@ -108,7 +134,7 @@ export function PointsExplorer() {
                         <div className="min-w-0 flex-1">
                           <p className="text-point-name">{point.name}</p>
                           <p className="text-caption text-tinta-600">
-                            {kindLabel(point.kind)} · {point.neighborhood}
+                            {kindLabel(point.kind)} · {placeLabel(point)}
                           </p>
                           {point.courts ? (
                             <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p>
@@ -155,6 +181,7 @@ function PointSheet({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-h2">{point.name}</h2>
+          <p className="text-caption text-tinta-600">{placeLabel(point)}</p>
           <p className="text-caption text-tinta-600">{point.address}</p>
           {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         </div>

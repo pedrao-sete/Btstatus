@@ -22,6 +22,8 @@ type OpenMeteoPlace = {
 };
 
 const OPEN_METEO = "https://api.open-meteo.com/v1/forecast";
+const CACHE_MS = 10 * 60 * 1000;
+const forecastCache = new Map<2 | 5, { at: number; payload: ForecastPayload }>();
 
 export async function GET(request: Request) {
   await connection();
@@ -42,6 +44,9 @@ export async function GET(request: Request) {
 }
 
 async function loadForecast(days: 2 | 5): Promise<ForecastPayload> {
+  const cached = forecastCache.get(days);
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.payload;
+
   const url = new URL(OPEN_METEO);
   url.searchParams.set("latitude", POINTS.map((point) => point.latitude).join(","));
   url.searchParams.set("longitude", POINTS.map((point) => point.longitude).join(","));
@@ -85,7 +90,7 @@ async function loadForecast(days: 2 | 5): Promise<ForecastPayload> {
     }),
   );
 
-  return {
+  const payload: ForecastPayload = {
     fetchedAt: new Date().toISOString(),
     dateLabel: formatLongDate(parseStamp(places[0].current.time).date),
     day: renderCityForecast(points),
@@ -99,4 +104,6 @@ async function loadForecast(days: 2 | 5): Promise<ForecastPayload> {
         }
       : {}),
   };
+  forecastCache.set(days, { at: Date.now(), payload });
+  return payload;
 }

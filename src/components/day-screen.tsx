@@ -19,7 +19,7 @@ export function DayWeather() {
   const { state, retry } = useWeather();
   return (
     <div>
-      <p className="mt-3.5 text-small text-tinta-600">{state.status === "ready" ? state.data.dateLabel : "Santos/SP"}</p>
+      <p className="mt-3.5 text-small text-tinta-600">{state.status === "ready" ? state.data.dateLabel : "Baixada Santista"}</p>
       <h2 className="text-h2 mt-0.5">Como tá o dia?</h2>
       {state.status === "loading" ? <div aria-busy="true" className="mt-4 h-40 animate-pulse rounded-xl bg-areia-200" /> : null}
       {state.status === "error" ? (

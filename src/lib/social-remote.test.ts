@@ -87,7 +87,7 @@ describe("score correction and map pins", () => {
 
 describe("orla and achievement progress", () => {
   it("requires every registered point, including Arena BTS", () => {
-    assert.equal(POINTS.length, 5);
+    assert.equal(POINTS.length, 28);
     const four = POINTS.filter((point) => point.id !== "arena-bts").map((point) => ({
       pointId: point.id,
       at: "2026-12-19T15:00:00.000Z",
@@ -102,12 +102,12 @@ describe("orla and achievement progress", () => {
       contested: 0,
     };
     assert.equal(unlockedAchievements(input).includes("orla"), false);
-    assert.deepEqual(achievementProgress("orla", input), { current: 4, target: 5 });
+    assert.deepEqual(achievementProgress("orla", input), { current: 27, target: 28 });
     const all = {
       ...input,
       checkIns: POINTS.map((point) => ({ pointId: point.id, at: "2026-12-19T15:00:00.000Z", verdict: "bom" as const })),
     };
     assert.equal(unlockedAchievements(all).includes("orla"), true);
-    assert.deepEqual(achievementProgress("orla", all), { current: 5, target: 5 });
+    assert.deepEqual(achievementProgress("orla", all), { current: 28, target: 28 });
   });
 });

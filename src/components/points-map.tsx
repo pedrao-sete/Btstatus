@@ -52,7 +52,12 @@ export function PointsMap({
   useEffect(() => {
     pointsRef.current = points;
     forecastsRef.current = forecasts;
-    if (mapRef.current?.isStyleLoaded()) mapRef.current.fire("move");
+    const map = mapRef.current;
+    if (!map?.isStyleLoaded()) return;
+    const bounds = new maplibregl.LngLatBounds();
+    for (const point of points) bounds.extend([point.longitude, point.latitude]);
+    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 68, right: 76, bottom: 52, left: 56 }, maxZoom: 12.7, duration: 0 });
+    map.fire("move");
   }, [points, forecasts]);
 
   useEffect(() => {
@@ -71,27 +76,28 @@ export function PointsMap({
     const fitAll = () => {
       const bounds = new maplibregl.LngLatBounds();
       for (const point of pointsRef.current) bounds.extend([point.longitude, point.latitude]);
-      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 68, right: 48, bottom: 52, left: 56 }, maxZoom: 12.7, duration: 0 });
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 68, right: 76, bottom: 52, left: 56 }, maxZoom: 12.7, duration: 0 });
     };
 
     const paint = () => {
       if (!map.isStyleLoaded()) return;
       const currentPoints = pointsRef.current;
       const currentForecasts = forecastsRef.current;
+      const regional = map.getZoom() < 11;
       const projected = spreadPins(
         currentPoints.map((point) => {
           const xy = map.project([point.longitude, point.latitude]);
           return { id: point.id, point, x: xy.x, y: xy.y };
         }),
-        78,
+        regional ? 18 : 78,
       );
       const width = map.getContainer().clientWidth;
       const height = map.getContainer().clientHeight;
       const next: Overlay[] = [];
 
       for (const item of projected) {
-        item.x = Math.min(width - 40, Math.max(44, item.x));
-        item.y = Math.min(height - 28, Math.max(56, item.y));
+        item.x = Math.min(width - (regional ? 28 : 72), Math.max(regional ? 16 : 44, item.x));
+        item.y = Math.min(height - 28, Math.max(regional ? 20 : 56, item.y));
         const forecast = currentForecasts?.get(item.point.id);
         next.push({
           kind: "pin",
@@ -199,22 +205,28 @@ export function PointsMap({
               key={overlay.id}
               type="button"
               className="pointer-events-auto absolute z-10"
-              style={{ left: overlay.x - 28, top: overlay.y - 52 }}
+              style={{ left: overlay.x - (zoom < 11 ? 8 : 28), top: overlay.y - (zoom < 11 ? 8 : 52) }}
               onClick={() => onSelect(overlay.id)}
               aria-pressed={selectedId === overlay.id}
               aria-label={overlay.name}
             >
-              <span
-                className={`flex h-12 w-14 flex-col items-center justify-center rounded-2xl border-2 border-tinta-900 bg-branco text-[15px] leading-4 font-bold ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`}
-                style={{ boxShadow: "var(--shadow-pin)" }}
-              >
-                <span className="flex items-center gap-0.5">
-                  {overlay.level ? <BandMark level={overlay.level} size={14} /> : null}
-                  {overlay.temperatureC === null ? "—" : `${overlay.temperatureC}°`}
-                </span>
-              </span>
-              <span className="mx-auto mt-0.5 block h-2 w-1 rounded-b-sm bg-tinta-900" />
-              <span className="mx-auto block size-3 rounded-full border-[2.5px] border-tinta-900 bg-sol-400" />
+              {zoom < 11 ? (
+                <span className={`block size-4 rounded-full border-[2.5px] border-tinta-900 bg-sol-400 ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`} />
+              ) : (
+                <>
+                  <span
+                    className={`flex h-12 w-14 flex-col items-center justify-center rounded-2xl border-2 border-tinta-900 bg-branco text-[15px] leading-4 font-bold ${selectedId === overlay.id ? "ring-4 ring-sol-400" : ""}`}
+                    style={{ boxShadow: "var(--shadow-pin)" }}
+                  >
+                    <span className="flex items-center gap-0.5">
+                      {overlay.level ? <BandMark level={overlay.level} size={14} /> : null}
+                      {overlay.temperatureC === null ? "—" : `${overlay.temperatureC}°`}
+                    </span>
+                  </span>
+                  <span className="mx-auto mt-0.5 block h-2 w-1 rounded-b-sm bg-tinta-900" />
+                  <span className="mx-auto block size-3 rounded-full border-[2.5px] border-tinta-900 bg-sol-400" />
+                </>
+              )}
             </button>
           );
         })}
