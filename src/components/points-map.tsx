@@ -15,6 +15,9 @@ import style from "@/styles/map-style.json";
 import type { RenderedForecast } from "@/lib/weather";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+/** Extra right/bottom room so "Onde eu estou" and the hint never cover pins. */
+export const MAP_FIT_PADDING = { top: 72, right: 112, bottom: 96, left: 56 } as const;
+
 type Overlay =
   | {
       kind: "pin";
@@ -35,12 +38,14 @@ export function PointsMap({
   selectedId,
   onSelect,
   raining,
+  onLocate,
 }: {
   points: Point[];
   forecasts?: Map<string, RenderedForecast>;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   raining: boolean;
+  onLocate?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -56,7 +61,7 @@ export function PointsMap({
     if (!map?.isStyleLoaded()) return;
     const bounds = new maplibregl.LngLatBounds();
     for (const point of points) bounds.extend([point.longitude, point.latitude]);
-    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 68, right: 76, bottom: 52, left: 56 }, maxZoom: 12.7, duration: 0 });
+    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: MAP_FIT_PADDING, maxZoom: 12.7, duration: 0 });
     map.fire("move");
   }, [points, forecasts]);
 
@@ -76,7 +81,7 @@ export function PointsMap({
     const fitAll = () => {
       const bounds = new maplibregl.LngLatBounds();
       for (const point of pointsRef.current) bounds.extend([point.longitude, point.latitude]);
-      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: { top: 68, right: 76, bottom: 52, left: 56 }, maxZoom: 12.7, duration: 0 });
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: MAP_FIT_PADDING, maxZoom: 12.7, duration: 0 });
     };
 
     const paint = () => {
@@ -96,8 +101,11 @@ export function PointsMap({
       const next: Overlay[] = [];
 
       for (const item of projected) {
-        item.x = Math.min(width - (regional ? 28 : 72), Math.max(regional ? 16 : 44, item.x));
-        item.y = Math.min(height - 28, Math.max(regional ? 20 : 56, item.y));
+        const pinHalf = regional ? 16 : 36;
+        const rightReserve = 68;
+        const bottomReserve = 64;
+        item.x = Math.min(width - pinHalf - rightReserve, Math.max(regional ? 16 : 44, item.x));
+        item.y = Math.min(height - bottomReserve, Math.max(regional ? 20 : 56, item.y));
         const forecast = currentForecasts?.get(item.point.id);
         next.push({
           kind: "pin",
@@ -111,7 +119,7 @@ export function PointsMap({
         });
       }
 
-      if (map.getZoom() < 13.2) {
+      if (map.getZoom() >= 12.7 && map.getZoom() < 13.2) {
         const width = map.getContainer().clientWidth;
         const height = map.getContainer().clientHeight;
         for (const [id, mouth] of Object.entries(CANAL_MOUTHS)) {
@@ -141,6 +149,10 @@ export function PointsMap({
   }
 
   function locate() {
+    if (onLocate) {
+      onLocate();
+      return;
+    }
     if (!navigator.geolocation || !mapRef.current) return;
     navigator.geolocation.getCurrentPosition(
       (position) => {
