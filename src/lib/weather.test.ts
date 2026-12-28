@@ -103,16 +103,29 @@ describe("renderForecast", () => {
 });
 
 describe("seed points", () => {
-  it("covers only Arena BTS and leaves the other points open", () => {
-    assert.equal(POINTS.length, 5);
+  it("covers Arena BTS, Arena Santista and Família, and leaves the other points open", () => {
+    assert.equal(POINTS.length, 28);
+    const italiano = POINTS.find((point) => point.id === "point-do-italiano");
+    assert.equal(italiano?.latitude, -23.9734367);
+    assert.equal(italiano?.longitude, -46.3239932);
+    const peruibe = POINTS.find((point) => point.id === "quadras-beach-tennis-parque-turistico");
+    assert.equal(peruibe?.latitude, -24.3296794);
+    assert.equal(peruibe?.longitude, -47.0017056);
+    assert.equal(peruibe?.covered, false);
     const arenaBts = POINTS.find((point) => point.id === "arena-bts");
     assert.equal(arenaBts?.kind, "arena");
     assert.equal(arenaBts?.covered, true);
     assert.deepEqual(arenaBts?.courts, { total: 5, covered: 3 });
     assert.equal(arenaBts?.latitude, -23.9774575);
     assert.equal(arenaBts?.longitude, -46.3093253);
+    for (const id of ["arena-santista", "familia-beach-tennis"] as const) {
+      const point = POINTS.find((item) => item.id === id);
+      assert.equal(point?.covered, true);
+      assert.equal(point?.courts, undefined);
+    }
+    const covered = new Set(["arena-bts", "arena-santista", "familia-beach-tennis"]);
     assert.ok(
-      POINTS.filter((point) => point.id !== "arena-bts").every(
+      POINTS.filter((point) => !covered.has(point.id)).every(
         (point) => point.covered === false && point.courts === undefined,
       ),
     );

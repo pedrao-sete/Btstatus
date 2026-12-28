@@ -7,7 +7,7 @@ import type { VerdictLevel } from "./verdict-rules";
 export const BAND_LABEL: Record<VerdictLevel, string> = {
   otimo: "ótimo pro play",
   bom: "bom pro play",
-  arriscado: "arriscado",
+  arriscado: "jogável",
   nao_recomendado: "não recomendado",
 };
 

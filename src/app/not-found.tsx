@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col gap-4 px-4 py-8">
       <Logo />
-      <h1 className="text-h1">Não achei esse point</h1>
+      <h1 className="text-h1">Não achei essa página</h1>
       <p className="text-body text-tinta-700">A lista de Santos está nos points.</p>
       <Link
         href="/points"

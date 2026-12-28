@@ -6,7 +6,7 @@ export type Point = {
   kind: PointKind;
   address: string;
   neighborhood: string;
-  city: "Santos";
+  city: "Santos" | "São Vicente" | "Praia Grande" | "Guarujá" | "Cubatão" | "Bertioga" | "Mongaguá" | "Itanhaém" | "Peruíbe";
   state: "SP";
   latitude: number;
   longitude: number;
@@ -54,16 +54,18 @@ export const POINTS: Point[] = [
     city: "Santos",
     state: "SP",
     /**
-     * TODO(owner): position not settled. Do not replace this coordinate.
-     * Owner: on the beach between Canal 4 and Canal 5, in front of Av. Conselheiro Nébias.
-     * OSM: the south end of Conselheiro Nébias is between Canal 3 and Canal 4,
-     * about 170 m west of the Canal 4 mouth. This pin is that shoreline
-     * (-23.9747005, -46.3243877).
-     * The design file mapa/pins-geo.json puts "italiano" between canals 4 and 5
-     * at -23.9764462, -46.3206195. We asked the owner which spot is right.
+     * On the sand, 8 m seaward of the landward edge of Praia do Boqueirão.
+     * That edge is OSM way 359695716, an outer member of relation 5353923
+     * (natural=beach, Praia do Boqueirão). The previous pin sat on the
+     * waterline, coastline way 190679021, at -23.9747005, -46.3243877.
+     * The landward edge is 154 m inland of that waterline, so the pin
+     * moved 146 m toward the city and stops short of the sidewalk
+     * (footway 654095422) and of Avenida Vicente de Carvalho.
+     * Along the shore this is still the Nébias stretch, not the
+     * pins-geo.json point between canals 4 and 5.
      */
-    latitude: -23.9747005,
-    longitude: -46.3243877,
+    latitude: -23.9734367,
+    longitude: -46.3239932,
     covered: false,
   },
   {
@@ -76,7 +78,7 @@ export const POINTS: Point[] = [
     state: "SP",
     latitude: -23.959173,
     longitude: -46.31749,
-    covered: false,
+    covered: true,
   },
   {
     id: "familia-beach-tennis",
@@ -88,7 +90,7 @@ export const POINTS: Point[] = [
     state: "SP",
     latitude: -23.960964,
     longitude: -46.312347,
-    covered: false,
+    covered: true,
   },
   {
     id: "arena-bts",
@@ -110,6 +112,282 @@ export const POINTS: Point[] = [
     covered: true,
     courts: { total: 5, covered: 3 },
   },
+  {
+    id: "assesp-sp-beach-tennis",
+    name: "ASSESP SP Beach Tennis",
+    kind: "beach",
+    address: "Av. Vicente de Carvalho, 75",
+    neighborhood: "Gonzaga",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.9697964,
+    longitude: -46.3317951,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-santos-gonzaga",
+    name: "Beach Tennis Santos / Gonzaga",
+    kind: "beach",
+    address: "R. Marcílio Dias",
+    neighborhood: "Gonzaga",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.9682269,
+    longitude: -46.3340968,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-santos-marcus-ferreira",
+    name: "Beach Tennis Santos - Marcus Ferreira",
+    kind: "arena",
+    address: "R. Quintino Bocaiúva, 3",
+    neighborhood: "Gonzaga",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.967987,
+    longitude: -46.337288,
+    covered: false,
+  },
+  {
+    id: "bt7-beach-tennis-sete",
+    name: "BT7 - Beach Tennis Sete",
+    kind: "beach",
+    address: "Av. Pres. Wilson, 96",
+    neighborhood: "José Menino",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.9679483,
+    longitude: -46.3429206,
+    covered: false,
+  },
+  {
+    id: "ct-sandeid-beach-tennis",
+    name: "CT Sandeid Beach Tennis",
+    kind: "arena",
+    address: "Av. Pres. Wilson, 26",
+    neighborhood: "Gonzaga",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.968858,
+    longitude: -46.3356377,
+    covered: false,
+  },
+  {
+    id: "fb-beach-tennis-santos",
+    name: "Fb Beach Tennis Santos",
+    kind: "beach",
+    address: "Av. Vicente de Carvalho, 41",
+    neighborhood: "Boqueirão",
+    city: "Santos",
+    state: "SP",
+    latitude: -23.9722541,
+    longitude: -46.3252945,
+    covered: false,
+  },
+  {
+    id: "point-mel-beach-tennis",
+    name: "Point Mel Beach Tennis",
+    kind: "beach",
+    address: "Av. Manoel da Nóbrega, 332",
+    neighborhood: "Itararé",
+    city: "São Vicente",
+    state: "SP",
+    latitude: -23.972108,
+    longitude: -46.369675,
+    covered: false,
+  },
+  {
+    id: "ser-beach-tennis",
+    name: "SER Beach Tennis",
+    kind: "beach",
+    address: "Av. Ayrton Senna da Silva, 12",
+    neighborhood: "Itararé",
+    city: "São Vicente",
+    state: "SP",
+    latitude: -23.969329,
+    longitude: -46.359969,
+    covered: false,
+  },
+  {
+    id: "arena-beach-tennis-caicara",
+    name: "Arena Beach Tennis Caiçara",
+    kind: "arena",
+    address: "Av. Pres. Castelo Branco, 13743",
+    neighborhood: "Vila Caiçara",
+    city: "Praia Grande",
+    state: "SP",
+    latitude: -24.0526998,
+    longitude: -46.5289227,
+    covered: false,
+  },
+  {
+    id: "arena-personalytte-beach-tennis",
+    name: "Arena Personalytte de Beach Tennis",
+    kind: "arena",
+    address: "R. Rio de Janeiro, 45",
+    neighborhood: "Boqueirão",
+    city: "Praia Grande",
+    state: "SP",
+    latitude: -24.007525,
+    longitude: -46.412146,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-pg-boqueirao-marcus-ferreira",
+    name: "Beach Tennis Praia Grande - Boqueirão (Marcus Ferreira)",
+    kind: "beach",
+    address: "Av. Pres. Castelo Branco, 1800",
+    neighborhood: "Boqueirão",
+    city: "Praia Grande",
+    state: "SP",
+    latitude: -24.013204,
+    longitude: -46.416446,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-pg-aviacao",
+    name: "Beach Tennis Praia Grande - Aviação",
+    kind: "beach",
+    address: "Av. Pres. Castelo Branco, 4388",
+    neighborhood: "Aviação",
+    city: "Praia Grande",
+    state: "SP",
+    latitude: -24.018817,
+    longitude: -46.442325,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-sharks",
+    name: "Beach Tennis Sharks",
+    kind: "arena",
+    address: "Av. Pres. Castelo Branco",
+    neighborhood: "Canto do Forte",
+    city: "Praia Grande",
+    state: "SP",
+    latitude: -24.0153333,
+    longitude: -46.4045917,
+    covered: false,
+  },
+  {
+    id: "the-best-beach-tennis-pg",
+    name: "The Best Beach Tennis Praia Grande",
+    kind: "arena",
+    address: "Av. Pres. Castelo Branco, 404",
+    neighborhood: "Canto do Forte",
+    city: "Praia Grande",
+    state: "SP",
+    latitude: -24.015029,
+    longitude: -46.403632,
+    covered: false,
+  },
+  {
+    id: "arena-guaruja-beach-tennis",
+    name: "Arena Guarujá - Beach Tennis",
+    kind: "arena",
+    address: "Av. Primavera, 214",
+    neighborhood: "Jardim Primavera",
+    city: "Guarujá",
+    state: "SP",
+    latitude: -23.9942285,
+    longitude: -46.2704893,
+    covered: false,
+  },
+  {
+    id: "arena-vita-beachtennis",
+    name: "Arena Vita Beachtennis",
+    kind: "beach",
+    address: "Av. Miguel Estefno, 2100",
+    neighborhood: "Enseada",
+    city: "Guarujá",
+    state: "SP",
+    latitude: -23.9870319,
+    longitude: -46.2315143,
+    covered: false,
+  },
+  {
+    id: "apeg-beach-tennis-guaruja",
+    name: "Beach Tennis APEG - Point Enseada",
+    kind: "beach",
+    address: "Av. Miguel Estefno, 2200",
+    neighborhood: "Enseada",
+    city: "Guarujá",
+    state: "SP",
+    latitude: -23.9868199,
+    longitude: -46.2307668,
+    covered: false,
+  },
+  {
+    id: "tombeach-guaruja-beach-tennis",
+    name: "TomBeach Guarujá Beach Tennis",
+    kind: "arena",
+    address: "Praça Dr. Walter Belian, 183",
+    neighborhood: "Jardim Guaiúba",
+    city: "Guarujá",
+    state: "SP",
+    latitude: -24.012339,
+    longitude: -46.280725,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-bertioga-centro",
+    name: "Beach Tennis em Bertioga",
+    kind: "arena",
+    address: "Av. Tomé de Souza, 1162",
+    neighborhood: "Centro",
+    city: "Bertioga",
+    state: "SP",
+    latitude: -23.8439972,
+    longitude: -46.1308539,
+    covered: false,
+  },
+  {
+    id: "beach-tennis-bertioga-guilherme-soster",
+    name: "Beach Tennis em Bertioga - Prof. Guilherme Soster",
+    kind: "arena",
+    address: "Av. Tomé de Souza, 1701",
+    neighborhood: "Centro",
+    city: "Bertioga",
+    state: "SP",
+    latitude: -23.840635,
+    longitude: -46.127582,
+    covered: false,
+  },
+  {
+    id: "riviera-tenis-beach-tennis",
+    name: "Riviera Tênis & Beach Tennis",
+    kind: "arena",
+    address: "Av. da Orla - Riviera de São Lourenço",
+    neighborhood: "Riviera de São Lourenço",
+    city: "Bertioga",
+    state: "SP",
+    latitude: -23.7962441,
+    longitude: -46.0227936,
+    covered: false,
+  },
+  {
+    id: "arena-wsnet-beach-tennis-itanhaem",
+    name: "Arena Wsnet Beach Tennis Itanhaém",
+    kind: "arena",
+    address: "Av. Washington Luiz, 198",
+    neighborhood: "Centro",
+    city: "Itanhaém",
+    state: "SP",
+    latitude: -24.185905,
+    longitude: -46.790413,
+    covered: false,
+  },
+  {
+    id: "quadras-beach-tennis-parque-turistico",
+    name: "Quadras de Beach Tennis Parque Turístico",
+    kind: "beach",
+    address: "Av. Gov. Mário Covas Júnior, 164",
+    neighborhood: "Centro",
+    city: "Peruíbe",
+    state: "SP",
+    latitude: -24.3296794,
+    longitude: -47.0017056,
+    covered: false,
+  },
 ];
 
 export function getPoint(id: string): Point | undefined {
@@ -118,6 +396,26 @@ export function getPoint(id: string): Point | undefined {
 
 export function kindLabel(kind: PointKind): string {
   return kind === "beach" ? "Praia" : "Arena";
+}
+
+export function placeLabel(point: Pick<Point, "neighborhood" | "city">): string {
+  return `${point.neighborhood} · ${point.city}`;
+}
+
+/** Cities that currently have at least one registered point, in coastal order. */
+export function pointCities(): Point["city"][] {
+  const order: Point["city"][] = [
+    "Bertioga",
+    "Guarujá",
+    "Santos",
+    "São Vicente",
+    "Cubatão",
+    "Praia Grande",
+    "Mongaguá",
+    "Itanhaém",
+    "Peruíbe",
+  ];
+  return order.filter((city) => POINTS.some((point) => point.city === city));
 }
 
 /**

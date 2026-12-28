@@ -3,7 +3,9 @@
 import { ArrowLeft, Cloud, Droplets, Wind } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BandBadge, BandMeter } from "@/components/band-ui";
+import { BandBadge } from "@/components/band-ui";
+import { CrowdWeather, useCrowdReports } from "@/components/crowd-weather";
+import { OpeningStatus, OpeningWeek } from "@/components/opening-status";
 import { HourlyStrip } from "@/components/hourly-strip";
 import { WeatherError } from "@/components/weather-error";
 import { sceneSrc } from "@/lib/band";
@@ -13,6 +15,7 @@ import { formatMm } from "@/lib/weather";
 
 export function PointDetail({ point }: { point: Point }) {
   const { state, retry } = useWeather();
+  const crowd = useCrowdReports();
   const forecast =
     state.status === "ready" ? state.data.points.find((item) => item.id === point.id) : undefined;
   const place = point.kind === "arena" ? "arena" : "praia";
@@ -42,6 +45,7 @@ export function PointDetail({ point }: { point: Point }) {
           <p className="text-small text-tinta-600">
             {kindLabel(point.kind)} de beach tennis · {point.neighborhood}
           </p>
+          <OpeningStatus pointId={point.id} />
           {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         </header>
 
@@ -58,9 +62,6 @@ export function PointDetail({ point }: { point: Point }) {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <BandBadge level={forecast.verdict.level} />
-                    <p className="mt-2 flex items-center gap-2 text-caption text-tinta-700">
-                      <BandMeter level={forecast.verdict.level} />
-                    </p>
                   </div>
                   <p className="text-temp">{forecast.temperatureC}°</p>
                 </div>
@@ -94,6 +95,8 @@ export function PointDetail({ point }: { point: Point }) {
                 <p className="text-body text-tinta-900">{forecast.verdict.summary}</p>
               )}
 
+              <CrowdWeather pointId={point.id} reports={crowd.reports} onReports={crowd.setReports} />
+
               <section>
                 <h2 className="text-h2">Por hora</h2>
                 <div className="mt-3">
@@ -103,16 +106,24 @@ export function PointDetail({ point }: { point: Point }) {
             </>
           ) : null}
 
+          {state.status !== "ready" || !forecast ? (
+            <CrowdWeather pointId={point.id} reports={crowd.reports} onReports={crowd.setReports} />
+          ) : null}
+
           <section className="card p-4">
             <h2 className="text-h3">Onde fica</h2>
             <p className="mt-1 text-body text-tinta-700">{point.address}</p>
             <p className="text-small text-tinta-600">
               {point.neighborhood}, {point.city}-{point.state}
             </p>
+            <OpeningWeek pointId={point.id} />
           </section>
 
           <Link className="btn p" href={`/check-in?point=${point.id}`}>
             Fazer check-in
+          </Link>
+          <Link className="btn s" href={`/placar?point=${point.id}`}>
+            Registrar partida
           </Link>
           <Link className="btn s" href={`/jogar?point=${point.id}`}>
             Vou jogar hoje

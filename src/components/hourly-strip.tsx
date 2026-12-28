@@ -1,4 +1,4 @@
-import { BandMeter, ConditionIcon } from "@/components/band-ui";
+import { ConditionIcon } from "@/components/band-ui";
 import { bandClass } from "@/lib/band";
 import { formatMm, type RenderedHour } from "@/lib/weather";
 
@@ -8,7 +8,7 @@ export function HourlyStrip({ hours }: { hours: RenderedHour[] }) {
   return (
     <div className="hours">
       {hours.map((hour) => (
-        <div key={hour.hourLabel} className={`h ${bandClass(hour.level)} ${hour.past ? "opacity-60" : ""}`}>
+        <div key={hour.hourLabel} className={`h ${bandClass(hour.level)} ${hour.past ? "past" : ""}`}>
           <span>{hour.hourLabel}</span>
           <ConditionIcon
             rainMmPerHour={hour.rainMmPerHour}
@@ -16,7 +16,6 @@ export function HourlyStrip({ hours }: { hours: RenderedHour[] }) {
             size={16}
           />
           <b>{hour.temperatureC}°</b>
-          <BandMeter level={hour.level} />
           <span className="text-[13px] leading-4 font-medium">{formatMm(hour.rainMmPerHour)}</span>
         </div>
       ))}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Lexend } from "next/font/google";
+import { GameProvider, ProfileGate } from "@/components/game-provider";
 import { PlaySessionProvider } from "@/components/play-session";
 import { RegisterServiceWorker } from "@/components/register-sw";
 import { APP_NAME } from "@/lib/brand";
@@ -40,7 +41,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${lexend.variable} h-full`}>
       <body className="min-h-dvh bg-areia-50 font-sans text-tinta-900 antialiased">
-        <PlaySessionProvider>{children}</PlaySessionProvider>
+        <PlaySessionProvider>
+          <GameProvider>
+            <ProfileGate>{children}</ProfileGate>
+          </GameProvider>
+        </PlaySessionProvider>
         <RegisterServiceWorker />
       </body>
     </html>
