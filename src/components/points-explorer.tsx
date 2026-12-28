@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { AppShell } from "@/components/app-shell";
 import { BandBadge } from "@/components/band-ui";
 import { CrowdPill, useCrowdReports } from "@/components/crowd-weather";
+import { OpeningStatus } from "@/components/opening-status";
 import { DayWeather } from "@/components/day-screen";
 import { WeatherError } from "@/components/weather-error";
 import { courtsLabel, kindLabel, placeLabel, pointCities, POINTS, type Point, type PointKind } from "@/lib/points";
@@ -24,6 +25,7 @@ import {
   originCaption,
   rankPoints,
   showingLabel,
+  sortByPlayWeather,
   type RadiusKm,
 } from "@/lib/points-radius";
 import { useClientNow } from "@/components/use-client-now";
@@ -105,6 +107,13 @@ export function PointsExplorer() {
   );
   const ranked = useMemo(() => rankPoints(scoped, origin), [scoped, origin]);
   const visible = useMemo(() => filterRankedByRadius(ranked, radius), [ranked, radius]);
+  const listed = useMemo(
+    () =>
+      sortByPlayWeather(visible, (id) =>
+        state.status === "ready" ? state.data.points.find((point) => point.id === id)?.verdict.level : null,
+      ),
+    [visible, state],
+  );
   const points = visible.map((item) => item.point);
   const hiddenCount = ranked.length - visible.length;
   const nextStep = nextRadiusWithPoints(ranked, radius);
@@ -150,18 +159,18 @@ export function PointsExplorer() {
             <ToggleButton active={view === "lista"} onClick={() => { setView("lista"); setSelectedId(null); }} label="Lista" icon={<List size={18} strokeWidth={2.25} aria-hidden="true" />} />
             <ToggleButton active={view === "mapa"} onClick={() => setView("mapa")} label="Mapa" icon={<MapIcon size={18} strokeWidth={2.25} aria-hidden="true" />} />
           </div>
-          <div className="mt-3.5 flex gap-2 overflow-x-auto" role="group" aria-label="Filtro">
+          <div className="chiprow mt-3.5" role="group" aria-label="Filtro">
             <FilterChip active={filter === "todos"} onClick={() => setFilter("todos")} label="Todos" />
             <FilterChip active={filter === "beach"} onClick={() => setFilter("beach")} label="Praia" />
             <FilterChip active={filter === "arena"} onClick={() => setFilter("arena")} label="Arena" />
           </div>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Cidade">
+          <div className="chiprow mt-2 pb-1" role="group" aria-label="Cidade">
             <FilterChip active={city === "todas"} onClick={() => chooseCity("todas")} label="Todas" />
             {cities.map((item) => (
               <FilterChip key={item} active={city === item} onClick={() => chooseCity(item)} label={item} />
             ))}
           </div>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Distância">
+          <div className="chiprow mt-2 pb-1" role="group" aria-label="Distância">
             {RADIUS_STEPS_KM.map((km) => (
               <FilterChip key={km} active={radius === km} onClick={() => chooseRadius(km)} label={`${km} km`} />
             ))}
@@ -244,7 +253,7 @@ export function PointsExplorer() {
             ) : null}
             {visible.length === 0 ? null : (
               <ul className="flex flex-col gap-3">
-                {visible.map(({ point, meters }) => {
+                {listed.map(({ point, meters }) => {
                   const forecast = forecasts?.get(point.id);
                   const mini = point.kind === "beach" ? "/ilustracoes/mini-point-praia.svg" : "/ilustracoes/mini-point-arena.svg";
                   return (
@@ -256,6 +265,7 @@ export function PointsExplorer() {
                           <p className="text-caption text-tinta-600">
                             {kindLabel(point.kind)} · {placeLabel(point)}
                           </p>
+                          <OpeningStatus pointId={point.id} />
                           {usingGps ? (
                             <p className="text-caption font-semibold text-tinta-700">{formatPointDistance(meters)}</p>
                           ) : null}
@@ -339,6 +349,7 @@ function PointSheet({
             {distance ? ` · ${distance}` : ""}
           </p>
           <p className="text-caption text-tinta-600">{point.address}</p>
+          <OpeningStatus pointId={point.id} />
           {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         </div>
         <p className="text-[32px] leading-9 font-bold tracking-[-0.02em]">
@@ -404,7 +415,7 @@ function FilterChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex h-12 shrink-0 items-center rounded-full px-4 text-small ${active ? "border-[1.5px] border-tinta-900 bg-tinta-900 text-white" : "border-[1.5px] border-borda-forte bg-branco text-tinta-900"}`}
+      className={`flex h-12 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-small ${active ? "border-[1.5px] border-tinta-900 bg-tinta-900 text-white" : "border-[1.5px] border-borda-forte bg-branco text-tinta-900"}`}
     >
       {label}
     </button>

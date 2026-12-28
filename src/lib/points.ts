@@ -78,7 +78,7 @@ export const POINTS: Point[] = [
     state: "SP",
     latitude: -23.959173,
     longitude: -46.31749,
-    covered: false,
+    covered: true,
   },
   {
     id: "familia-beach-tennis",
@@ -90,7 +90,7 @@ export const POINTS: Point[] = [
     state: "SP",
     latitude: -23.960964,
     longitude: -46.312347,
-    covered: false,
+    covered: true,
   },
   {
     id: "arena-bts",

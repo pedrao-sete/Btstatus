@@ -12,6 +12,7 @@ import {
   nextRadiusWithPoints,
   rankPoints,
   showingLabel,
+  sortByPlayWeather,
   withinRadius,
 } from "./points-radius";
 
@@ -47,6 +48,35 @@ describe("points radius filter", () => {
     assert.equal(nextRadiusWithPoints(far, 10), "todos");
     assert.equal(expandCtaLabel("todos", true), "Ver toda a Baixada");
     assert.equal(expandCtaLabel(25, false), "Mostrar mais points (aumentar para 25 km)");
+  });
+
+  it("lists the best weather first and uses distance only inside the same band", () => {
+    const beach = POINTS.find((point) => point.id === "beach-tennis-santos-gonzaga");
+    const bts = POINTS.find((point) => point.id === "arena-bts");
+    const familia = POINTS.find((point) => point.id === "familia-beach-tennis");
+    assert.ok(beach && bts && familia);
+    const items = [
+      { point: beach, meters: 100 },
+      { point: bts, meters: 4_000 },
+      { point: familia, meters: 2_000 },
+    ];
+    const levels = new Map<string, "otimo" | "bom" | "arriscado" | "nao_recomendado">([
+      [beach.id, "nao_recomendado"],
+      [bts.id, "bom"],
+      [familia.id, "arriscado"],
+    ]);
+    const sorted = sortByPlayWeather(items, (id) => levels.get(id) ?? null);
+    assert.deepEqual(sorted.map((item) => item.point.id), [bts.id, familia.id, beach.id]);
+
+    const tied = sortByPlayWeather(
+      [
+        { point: familia, meters: 3_000 },
+        { point: bts, meters: 1_000 },
+        { point: beach, meters: 1_000 },
+      ],
+      () => "bom",
+    );
+    assert.deepEqual(tied.map((item) => item.point.id), [bts.id, beach.id, familia.id]);
   });
 
   it("keeps a distant city visible when the city chip is on", () => {

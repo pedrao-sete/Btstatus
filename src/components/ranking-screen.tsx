@@ -82,7 +82,7 @@ export function RankingScreen() {
             </button>
           ))}
         </div>
-        <div className="mt-3 flex gap-2 overflow-x-auto">
+        <div className="chiprow mt-3" role="group" aria-label="Point do ranking">
           <button type="button" className={`chip ${pointId ? "" : "on"}`} onClick={() => setPointId(null)}>
             Todos os points
           </button>

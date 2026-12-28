@@ -95,7 +95,9 @@ h2.s{font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.01em}
 /* intenção: escolher point (rádio) */
 .sump{display:flex;gap:8px;margin-top:6px}
 .sump .chip{height:48px;gap:8px}
-.chip{display:inline-flex;align-items:center;height:48px;padding:0 14px;border-radius:999px;background:var(--color-branco);border:2px solid var(--color-borda-forte);font-size:15px;line-height:20px;font-weight:600;color:var(--color-tinta-900)}
+.chip{display:inline-flex;align-items:center;flex-shrink:0;height:48px;min-height:48px;padding:0 14px;border-radius:999px;background:var(--color-branco);border:2px solid var(--color-borda-forte);font-size:15px;line-height:20px;font-weight:600;color:var(--color-tinta-900);white-space:nowrap}
+.chiprow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
 .rad{margin-top:10px;padding:12px 14px;border-radius:var(--radius-lg);background:var(--color-branco);border:2px solid var(--color-borda-forte)}
 .rad+.rad{margin-top:8px}
 .rad .r1{display:flex;align-items:center;gap:12px}

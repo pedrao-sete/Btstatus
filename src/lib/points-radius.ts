@@ -1,5 +1,6 @@
 import { distanceMeters, formatDistance } from "./geo";
 import type { Point, PointKind } from "./points";
+import { VERDICT_RANK, type VerdictLevel } from "./verdict-rules";
 
 /** Orla de Santos (Gonzaga). Default map/list origin until the player shares GPS. */
 export const SANTOS_ORLA = { latitude: -23.969, longitude: -46.333 } as const;
@@ -26,6 +27,20 @@ export function rankPoints(points: Point[], origin: LatLng): RankedPoint[] {
   return points
     .map((point) => ({ point, meters: distanceMeters(origin, point) }))
     .sort((a, b) => a.meters - b.meters || a.point.name.localeCompare(b.point.name, "pt-BR"));
+}
+
+/** Best play band first, then the nearer point, then the name. */
+export function sortByPlayWeather(items: RankedPoint[], levelOf: (pointId: string) => VerdictLevel | null | undefined): RankedPoint[] {
+  const rank = (id: string) => {
+    const level = levelOf(id);
+    return level ? VERDICT_RANK[level] : VERDICT_RANK.nao_recomendado + 1;
+  };
+  return [...items].sort((a, b) => {
+    const byBand = rank(a.point.id) - rank(b.point.id);
+    if (byBand !== 0) return byBand;
+    if (a.meters !== b.meters) return a.meters - b.meters;
+    return a.point.name.localeCompare(b.point.name, "pt-BR");
+  });
 }
 
 export function withinRadius(meters: number, radius: RadiusKm): boolean {

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BandBadge } from "@/components/band-ui";
 import { CrowdWeather, useCrowdReports } from "@/components/crowd-weather";
+import { OpeningStatus, OpeningWeek } from "@/components/opening-status";
 import { HourlyStrip } from "@/components/hourly-strip";
 import { WeatherError } from "@/components/weather-error";
 import { sceneSrc } from "@/lib/band";
@@ -44,6 +45,7 @@ export function PointDetail({ point }: { point: Point }) {
           <p className="text-small text-tinta-600">
             {kindLabel(point.kind)} de beach tennis · {point.neighborhood}
           </p>
+          <OpeningStatus pointId={point.id} />
           {point.courts ? <p className="text-caption text-tinta-700">{courtsLabel(point.courts)}</p> : null}
         </header>
 
@@ -114,6 +116,7 @@ export function PointDetail({ point }: { point: Point }) {
             <p className="text-small text-tinta-600">
               {point.neighborhood}, {point.city}-{point.state}
             </p>
+            <OpeningWeek pointId={point.id} />
           </section>
 
           <Link className="btn p" href={`/check-in?point=${point.id}`}>
